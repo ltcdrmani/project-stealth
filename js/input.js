@@ -2,7 +2,7 @@
 export const held = {}; const taps = [];
 export const tap = a => taps.push(a), drain = () => taps.splice(0);
 const HOLD = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'sideL', ArrowRight: 'right', KeyD: 'sideR', Space: 'rise', ShiftLeft: 'sink', ShiftRight: 'sink', KeyC: 'sink', KeyF: 'fire', Enter: 'fire', ControlLeft: 'fire', ControlRight: 'fire' };
-const TAP = { Space: 'jump', KeyR: 'reload', KeyQ: 'next', KeyE: 'use', KeyZ: 'scope', KeyV: 'voice', KeyM: 'mute', KeyP: 'pause', Escape: 'pause', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', KeyG: 'grenade' };
+const TAP = { Space: 'jump', KeyR: 'reload', KeyQ: 'next', KeyE: 'use', KeyZ: 'scope', KeyV: 'voice', KeyM: 'mute', KeyT: 'aimbot', KeyP: 'pause', Escape: 'pause', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', KeyG: 'grenade' };
 // Mouse or trackpad aim. Captured: movement turns the view. Not captured (some pages forbid it): the crosshair follows the cursor and the view turns near the edges.
 export const mouse = { on: false, locked: false, dx: 0, dy: 0, x: 0, y: 0, idle: 0, edge: false, turnX: 0, turnY: 0 };
 let view = null, kind = 'mouse', mine = false, lost = () => {};

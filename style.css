@@ -37,3 +37,4 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:19px;margi
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 #menu p{max-width:23em}
 #nades{display:block;text-align:right;font-size:16px;margin-bottom:2px}#nades[hidden]{display:none}#prompt{white-space:pre}
+#botHud{position:absolute;right:14px;top:72px;min-height:38px;padding:0 14px;font-size:17px;white-space:pre;pointer-events:auto;background:rgba(0,0,0,.6);text-shadow:none}#botHud[aria-pressed=true]{background:var(--saf);color:#1a0f04}

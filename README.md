@@ -26,6 +26,7 @@ Then open http://localhost:3000.
 | Left, Right | Turn; without a mouse, aim locks on to whoever you face |
 | Space | Jump |
 | Q, or 1 to 7 | Change weapon |
+| T | Aimbot on or off: while you fire or zoom, it locks onto the nearest enemy in sight |
 | G | Throw a grenade (in the helicopter: fire a rocket) |
 | E | Board or leave the tank or helicopter, climb down |
 | Helicopter | Fly with the move keys, Space goes up, Shift or C goes down, E lands |
