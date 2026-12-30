@@ -47,7 +47,7 @@ The round map in the top right corner turns with you and has a compass ring. The
 
 - Ziplines join rooftops in every mission. Climb a ladder, stand at the cable and press E. You can look and shoot on the way.
 - Every mission has a tunnel with obstacles to jump and an adrenaline pack in the middle.
-- Every mission has ten powerful vehicles (a star on the map), one of them in an abandoned hangar. Hold fire to use their main weapon:
+- Every mission has all eleven powerful vehicles (a star on the map), one of them in an abandoned hangar. Hold fire to use their main weapon:
 
 | Vehicle | Weapon |
 | --- | --- |

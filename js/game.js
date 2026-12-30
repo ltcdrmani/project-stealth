@@ -153,7 +153,7 @@ export class Game {
   deckAt(x, z, y, m = 0) { return this.world.decks.find(k => Math.abs(x - k.x) < k.w / 2 + m && Math.abs(z - k.z) < k.d / 2 + m && Math.abs(k.y - y) < 1.2); }
   // What E would do where the player stands on foot: { kind, o }, nearest things first on a roof.
   near() {
-    const P = this.player, d = (x, z) => Math.hypot(P.x - x, P.z - z), low = P.y < 1, t = low && this.tanks.find(t => !t.dead && d(t.x, t.z) < 4.7); if (t) return { kind: 'ride', o: t };
+    const P = this.player, d = (x, z) => Math.hypot(P.x - x, P.z - z), low = P.y < 1, t = low && this.tanks.filter(t => !t.dead && d(t.x, t.z) < 4.7).sort((a, b) => d(a.x, a.z) - d(b.x, b.z))[0]; if (t) return { kind: 'ride', o: t };
     const l = this.world.ladders.find(l => P.y > l.y1 - .4 && P.y < l.y1 + 1 && d(l.topx, l.topz) < 1.9); let z = null; for (const o of this.world.zips) for (const [e, dir] of [[o.a, 1], [o.b, -1]]) if (Math.abs(P.y - e.y) < .8 && d(e.x, e.z) < 1.9 && (!z || d(e.x, e.z) < z.d)) z = { kind: 'zip', o, dir, d: d(e.x, e.z) };
     if (z && (!l || z.d < d(l.topx, l.topz))) return z; if (l) return { kind: 'ladder', o: l }; const h = this.chopper; if (h && !h.dead && Math.abs(P.y - h.y) < 1.2 && d(h.x, h.z) < 4.7) return { kind: 'heli', o: h }; return null;
   }
