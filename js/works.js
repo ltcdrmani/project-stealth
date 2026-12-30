@@ -106,6 +106,11 @@ Object.assign(World.prototype, {
     this.tankSpots.push({ x, z, ry: YAW[face], kind }); this.hangars.push({ x, z, rect, face, kind, door: { x: dx, z: dz } });
   },
 
+  // A powerful vehicle parked in the open: yellow corner marks on the ground and a small beacon.
+  park(x, z, face, kind) {
+    const ry = YAW[face], b = this.batch, C = Math.cos(ry), S = Math.sin(ry), at = (u, v) => [x + u * C + v * S, z - u * S + v * C]; for (const s of [-1, 1]) for (const e of [-1, 1]) { const [px, pz] = at(s * 2.2, e * 4.1), [qx, qz] = at(s * 2.6, e * 3.7); b.box('paint', px, .02, pz, .9, .03, .14, 0xd9a92a, 1, [0, ry, 0]); b.box('paint', qx, .02, qz, .14, .03, .9, 0xd9a92a, 1, [0, ry, 0]); }
+    const [bx, bz] = at(2.7, -4.3); b.cyl('steel', bx, .6, bz, .04, .05, 1.2, 0x2a2b2c, 0, 10); b.cyl('glow', bx, 1.27, bz, .07, .07, .14, 0xffb347, 0, 14); this.solid(bx, 0, bz, .16, 1.3, .16); this.tankSpots.push({ x, z, ry, kind }); this.keep.push([x, z, 6.5]); (this.parks ||= []).push({ x, z, ry, kind });
+  },
   onRoad(x, z, k = .55) { return this.roads.some(r => r.pts.some((p, i) => { const q = r.pts[i + 1]; if (!q) return false; const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t) < r.w * k; })); },
   // What is underfoot, for footsteps: sand, road, concrete, wood or metal.
   surface(x, z, y = 0) {

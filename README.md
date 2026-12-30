@@ -1,6 +1,6 @@
 # Project Stealth
 
-A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, an attack buggy, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
+A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, five powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
 
 **Play it: https://ltcdrmani.github.io/operation-panther/** (best on a computer with a mouse or trackpad, in Chrome)
 
@@ -47,7 +47,16 @@ The round map in the top right corner turns with you and has a compass ring. The
 
 - Ziplines join rooftops in every mission. Climb a ladder, stand at the cable and press E. You can look and shoot on the way.
 - Every mission has a tunnel with obstacles to jump and an adrenaline pack in the middle.
-- Every mission has an abandoned hangar with a powerful vehicle: the Titan (twin cannons) or the attack buggy (very fast, rockets).
+- Every mission has four powerful vehicles (a star on the map), one of them in an abandoned hangar. Hold fire to use their main weapon:
+
+| Vehicle | Weapon |
+| --- | --- |
+| Titan | Twin cannons that reload in under a second |
+| Attack buggy | Very fast, endless rockets and a rotary gun |
+| Storm | Ten rockets at a time that fly over walls |
+| Juggernaut | Flamethrower, and a plough that rams tanks |
+| Thunder | A beam that goes through men and tanks in a line |
+
 - Barbed wire hurts. Tanks drive straight over barriers, logs and wire.
 
 ## Weapon rooms, weather and the helicopter

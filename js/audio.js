@@ -31,8 +31,9 @@ export const audio = {
   burst(o, f0, f1, dur, vol, type = 'lowpass', q = .7, at = 0) { const t = ctx.currentTime + at, s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b).connect(g).connect(o); s.start(t, Math.random() * 1.5, dur + .05); },
   tone(o, f0, f1, dur, vol, type = 'sine', at = 0) { const t = ctx.currentTime + at, s = ctx.createOscillator(), g = ctx.createGain(); s.type = type; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(g).connect(o); s.start(t); s.stop(t + dur + .03); },
   shot(id, x, z) {
-    if (!ctx || muted) return; const k = { pistol: [5200, .16, .55, 170], uzi: [6200, .11, .42, 190], ak: [4600, .17, .5, 140], mg: [4200, .2, .62, 110], sniper: [5200, .5, 1, 85], cannon: [2600, .9, 1.3, 58], rifle: [5600, .16, .5, 155], launcher: [2400, .7, .9, 80], rocket: [2400, .7, .9, 80] }[id] || [5000, .15, .5, 150], o = this.out(x, z, k[2]);
+    if (!ctx || muted) return; const k = { pistol: [5200, .16, .55, 170], uzi: [6200, .11, .42, 190], ak: [4600, .17, .5, 140], mg: [4200, .2, .62, 110], sniper: [5200, .5, 1, 85], cannon: [2600, .9, 1.3, 58], rifle: [5600, .16, .5, 155], launcher: [2400, .7, .9, 80], rocket: [2400, .7, .9, 80], rail: [7000, .3, .8, 130] }[id] || [5000, .15, .5, 150], o = this.out(x, z, k[2]);
     this.burst(o, k[0] * (.9 + Math.random() * .2), 260, k[1], 1); this.burst(o, 9000, 3000, .022, .8, 'highpass'); this.tone(o, k[3], 38, k[1] * 1.1, 1, 'triangle');
+    if (id === 'rail') { this.tone(o, 2600, 90, .42, .5, 'sawtooth'); this.tone(o, 5200, 400, .22, .25, 'square'); this.burst(this.out(x, z, .5), 5200, 1200, .7, .5, 'bandpass', 2.5, .05); }
     if (id === 'rocket' || id === 'launcher') this.burst(this.out(x, z, .6), 900, 3800, .8, 1, 'bandpass', .8, .04);
     if (id === 'sniper') { this.burst(this.out(x, z, .2), 2500, 1800, .05, 1, 'bandpass', 4, .5); this.burst(this.out(x, z, .2), 1900, 2600, .05, 1, 'bandpass', 4, .72); }
   },
@@ -48,6 +49,7 @@ export const audio = {
     if (wet > .3) { this.burst(o, 2500, 700, .17, .55 * wet, 'bandpass', .6, .012); this.burst(o, 6000, 3600, .08, .16 * wet, 'highpass', .7, .05); }
   },
   breath(v) { if (!ctx || muted) return; const o = this.out(null, 0, .05 * v); this.burst(o, 1500, 2100, .26, .55, 'bandpass', 1.6); this.burst(o, 1150, 620, .4, 1, 'bandpass', 1.4, .34); },
+  flame() { if (!ctx || muted) return; const o = this.out(null, 0, 1.4), r = .85 + Math.random() * .3; this.burst(o, 620 * r, 300, .3, 1, 'bandpass', .7); this.burst(o, 2300 * r, 900, .22, .28, 'bandpass', .8); },
   whirr(v) { if (!ctx) return; const t = ctx.currentTime; trolley.g.setTargetAtTime(v ? .1 + v * .012 : 0, t, .08); trolley.f.setTargetAtTime(700 + v * 120, t, .1); },
   slash() { if (!ctx || muted) return; this.burst(this.out(null, 0, .35), 900, 4200, .16, 1, 'bandpass', 2.5); }, stab() { if (!ctx || muted) return; this.burst(this.out(null, 0, .7), 900, 160, .12, 1); this.tone(this.out(null, 0, .4), 120, 50, .1, 1); },
   hurt() { if (!ctx || muted) return; const o = this.out(null, 0, .5); this.tone(o, 130, 62, .17, .8, 'sawtooth'); this.burst(o, 700, 200, .14, .8); }, hit() { this.click(3200, .22); }, dry() { this.click(2600, .3); },

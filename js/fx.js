@@ -53,6 +53,9 @@ export class FX {
     for (let i = 0; i < 4; i++) this.fire.emit(p.x + d.x * i * .07 * big, p.y + d.y * i * .07 * big, p.z + d.z * i * .07 * big, d.x * 2, d.y * 2, d.z * 2, .055, .26 * big * (1 - i * .16), .4 * big * (1 - i * .16), 5, 2.9, 1.1, 1, { fade: .01 });
     this.puff(p.x + d.x * .2, p.y, p.z + d.z * .2, 1, .55 * big, .7, .16, [.7, .68, .64], .5, .3); this.light(p.x + d.x * .4, p.y + .1, p.z + d.z * .4, 26 * big);
   }
+  // A bright straight beam that fades.
+  beam(a, b) { if (!this.bmA) { const g = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, -.5); this.bmA = [[.05, [7, 9, 12]], [.17, [.7, 2.2, 5]]].map(([r, c]) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.userData.r = r; m.frustumCulled = false; this.scene.add(m); return m; }); }
+    const L = a.distanceTo(b), q = new THREE.Matrix4().lookAt(a, b, new THREE.Vector3(.01, 1, .01)); this.beamT = 1; for (const m of this.bmA) { m.position.copy(a); m.quaternion.setFromRotationMatrix(q); m.scale.set(m.userData.r, m.userData.r, L); m.visible = true; } for (let k = 0; k < 26; k++) { const u = Math.random(); this.fire.emit(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u, R(1.2), R(1.2), R(1.2), .35 + Math.random() * .3, .16, .02, 1.2, 3, 6, 1); } this.light(a.x, a.y, a.z, 40, 0x7fd0ff); }
   tracer(a, b, col) { const t = this.tr[this.ti = (this.ti + 1) % this.tr.length], L = a.distanceTo(b); t.a = a.clone(); t.d = b.clone().sub(a).normalize(); t.L = L; t.s = Math.min(1, L * .3); t.t = 1; t.m.visible = true; t.m.lookAt(0, 0, 0); t.m.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(a, b, new THREE.Vector3(.01, 1, .01))); t.m.material.color.setRGB(...(col || [6, 3.6, 1.5])); }
   impact(p, kind = 'dust') {
     if (kind === 'blood') { for (let i = 0; i < 5; i++) this.smoke.emit(p.x, p.y, p.z, R(1.1), .4 + R(.7), R(1.1), .4, .07, .3, .2 * this.lit + .04, .012, .01, .75, { grav: 4 }); return; }
@@ -70,6 +73,7 @@ export class FX {
   }
   blaze(x, y, z, s = 1, life = Infinity, smokeC) { const e = { x, y, z, s, life, t: 0, smokeC }; this.emitters.push(e); return e; }
   update(dt, cam, wind = .5) {
+    if (this.beamT > 0) { this.beamT -= dt * 3.6; for (const m of this.bmA) { m.material.opacity = Math.max(0, this.beamT); const r = m.userData.r * (.4 + .6 * Math.max(0, this.beamT)); m.scale.x = m.scale.y = r; m.visible = this.beamT > 0; } }
     this.cam = cam;
     for (const e of this.emitters) { e.life -= dt; e.t -= dt; if (e.t > 0 || Math.hypot(e.x - cam.x, e.z - cam.z) > 130) continue; e.t = .075; const s = e.s;
       if (e.smokeC) { const c = e.smokeC; this.smoke.emit(e.x + R(.1), e.y, e.z + R(.1), R(.3) + wind, 1.5 + Math.random(), R(.3), 3.4, .35, 3.0, c[0] * (.3 + this.lit * .7), c[1] * (.3 + this.lit * .7), c[2] * (.3 + this.lit * .7), .6, { drag: .3 }); continue; }
