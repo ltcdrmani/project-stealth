@@ -76,7 +76,7 @@ export class Physics {
       let best = null, bd = 1e9;
       for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) {
         if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r || i < 0 || j < 0 || i >= this.W || j >= this.H || g[j * this.W + i]) continue;
-        const d = Math.hypot(i - ci, j - cj); if (d < bd) { bd = d; best = [i, j]; }
+        const d = Math.hypot(i + .5 - this.hx - x, j + .5 - this.hz - z); if (d < bd) { bd = d; best = [i, j]; } // from where they really stand, not across a post
       }
       if (best) return best;
     }
@@ -106,6 +106,7 @@ export class Physics {
     const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 3); for (let t = 0; t <= n; t++) { const x = a[0] + .5 + (b[0] - a[0]) * t / (n || 1), z = a[1] + .5 + (b[1] - a[1]) * t / (n || 1); if (g[(z | 0) * W + (x | 0)]) return false; } return true; };
     const out = []; let i = 0;
     while (i < pts.length - 1) { let j = Math.min(pts.length - 1, i + 24); while (j > i + 1 && !clear(pts[i], pts[j])) j--; out.push({ x: pts[j][0] + .5 - this.hx, z: pts[j][1] + .5 - this.hz }); i = j; }
+    const [ci, cj] = this.cell(ax, az); if (ci !== s[0] || cj !== s[1]) out.unshift({ x: s[0] + .5 - this.hx, z: s[1] + .5 - this.hz }); // pressed against a wall: step clear of it first
     return out;
   }
 }
