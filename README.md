@@ -1,8 +1,6 @@
-# Project IGI Retro
+# Project Stealth
 
 A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, an attack buggy, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
-
-This is an unofficial fan game. It is not made by or connected with the makers of Project IGI.
 
 **Play it: https://ltcdrmani.github.io/operation-panther/** (best on a computer with a mouse or trackpad, in Chrome)
 
