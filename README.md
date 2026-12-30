@@ -1,6 +1,8 @@
-# Operation Panther
+# Project IGI Retro
 
-A third-person 3D action game for the browser. Ten missions, seven weapons and grenades, tanks, a helicopter, towers, changing weather and hostage rescue.
+A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, an attack buggy, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
+
+This is an unofficial fan game. It is not made by or connected with the makers of Project IGI.
 
 **Play it: https://ltcdrmani.github.io/operation-panther/** (best on a computer with a mouse or trackpad, in Chrome)
 
@@ -24,29 +26,49 @@ Then open http://localhost:3000.
 | Up, Down, or W, S | Move, climb ladders |
 | A, D | Step sideways |
 | Left, Right | Turn; without a mouse, aim locks on to whoever you face |
-| Space | Jump |
+| Shift (or C) | Hold to walk quietly: running is heard by guards nearby, walking is not |
+| Space | Jump over barriers, logs and wire; let go of a zipline |
 | Q, or 1 to 7 | Change weapon |
 | T | Aimbot on or off: while you fire or zoom, it locks onto the nearest enemy in sight |
 | G | Throw a grenade (in the helicopter: fire a rocket) |
-| E | Board or leave the tank or helicopter, climb down |
-| Helicopter | Fly with the move keys, Space goes up, Shift or C goes down, E lands |
+| E | Board or leave a vehicle, ride a zipline, climb down |
+| Helicopter | Fly with the move keys, Space goes up, Shift or C goes down, E lands on a helipad (also on rooftops) or open ground |
 | V | Voice commands (Chrome or Edge, needs the microphone) |
 | P, M | Pause, sound |
 
 Reloading is automatic: at once when the magazine is empty, and a top-up in quiet moments.
+
+## Map and compass
+
+The round map in the top right corner turns with you and has a compass ring. The arrow at the top of the screen points along the route to the objective.
+
+- Red dots: every enemy still alive, with the number left written below the map. A white edge means they are after you. Small dots on the rim are further away. The number goes up when reinforcements arrive.
+- Orange diamond: the objective. W: weapon room. H: helipad. Star: a powerful vehicle. Blue lines: ziplines. Brown strips: tunnels.
+
+## Getting around
+
+- Ziplines join rooftops in every mission. Climb a ladder, stand at the cable and press E. You can look and shoot on the way.
+- Every mission has a tunnel with obstacles to jump and an adrenaline pack in the middle.
+- Every mission has an abandoned hangar with a powerful vehicle: the Titan (twin cannons) or the attack buggy (very fast, rockets).
+- Barbed wire hurts. Tanks drive straight over barriers, logs and wire.
 
 ## Weapon rooms, weather and the helicopter
 
 - Every mission has a weapon room (green on the compass). Walk in to take the assault rifle and grenades. These run out; the racks refill after 40 seconds. The original five weapons never run out.
 - You carry the rocket launcher (7) in every mission, and its rockets never run out.
 - Each mission starts clear, rainy or stormy at random and can change while you play. Mission 7 is always a sandstorm. Rain makes it harder for enemies to see and hear you. Add `?weather=clear`, `rain` or `storm` to the address to choose the starting weather.
-- Missions 3, 4, 5, 6, 8, 9 and 10 have a helicopter (blue on the compass). Its rockets reload by themselves, and its landing pad repairs it.
+- Missions 3, 4, 5, 6, 8, 9 and 10 have a helicopter (blue on the compass). Its rockets reload by themselves, and any helipad repairs it, on the ground or on a roof.
 
-Infinite health is on by default. Switch it off in the main menu or the pause menu; it also covers the tank and the helicopter.
+Infinite health is on by default. Switch it off in the main menu or the pause menu; it also covers the vehicles and the helicopter. Switch it off to feel how each mission gets harder.
 
 ## Where to change things
 
-- `js/levels.js`: missions, enemy placement and `diffFor`, the difficulty curve
+- `js/levels.js`: missions and enemy placement
+- `js/threat.js`: the difficulty curve, extra enemies and reinforcements for each mission
+- `js/works.js`: roofs, helipads, ziplines, tunnels, obstacles and hangars
+- `js/vehicles.js`: vehicle models and their speed, armour and guns (`RIDES`)
+- `js/map.js`: the map, compass and direction arrow
+- `js/audio.js`: all sounds, footsteps included
 - `js/weapons.js`: damage, magazine size, reload time
 - `js/actors.js`: enemy types and behaviour
 - `js/world.js`: buildings, scenery and lighting presets

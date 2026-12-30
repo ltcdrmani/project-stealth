@@ -28,7 +28,7 @@ export class World {
     this.phys = new Physics(this.hx, this.hz);
     this.root = new THREE.Group(); scene.add(this.root);
     this.batch = new Batch(); this.ladders = []; this.props = []; this.lights = []; this.fires = []; this.towers = {}; this.tankSpots = [];
-    this.roads = []; this.keep = []; this.spin = []; this.zones = []; this.armouries = []; this.pads = []; this.time = TIMES[def.time];
+    this.roads = []; this.keep = []; this.spin = []; this.zones = []; this.armouries = []; this.pads = []; this.decks = []; this.zips = []; this.tunnels = []; this.hurdles = []; this.hangars = []; this.shelters = []; this.time = TIMES[def.time];
   }
   solid(x, y, z, w, h, d, o) { return this.phys.add(x, y, z, w, h, d, o); }
   clearOf(x, z, r) { return !this.zones.some(q => x > q[0] - r && x < q[1] + r && z > q[2] - r && z < q[3] + r) && !this.phys.boxes.some(b => b.y0 < 2 && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r); }
@@ -42,8 +42,8 @@ export class World {
     B.add(M, boxGeo(w, h, d, 3), [x, h / 2, z], tint, [0, 0, 0], [1, 1, 1], true);
     B.box(M, x, .18, z, w + .22, .36, d + .22, 0x9c8a74, 3);
     // parapet
-    const ph = .5 + r() * .25, t = .24;
-    for (const [px, pz, pw, pd] of [[x, z - d / 2 + t / 2, w, t], [x, z + d / 2 - t / 2, w, t], [x - w / 2 + t / 2, z, t, d], [x + w / 2 - t / 2, z, t, d]]) B.box(M, px, h + ph / 2, pz, pw, ph, pd, tint, 3);
+    const side = o.pad || o.deck, ph0 = .5 + r() * .25, ph = side ? .4 : ph0, t = .24; if (side) this.roof(x, z, w, d, h, side, !!o.pad);
+    else for (const [px, pz, pw, pd] of [[x, z - d / 2 + t / 2, w, t], [x, z + d / 2 - t / 2, w, t], [x - w / 2 + t / 2, z, t, d], [x + w / 2 - t / 2, z, t, d]]) B.box(M, px, h + ph / 2, pz, pw, ph, pd, tint, 3);
     this.solid(x, 0, z, w, h + ph, d);
     // openings on all four faces
     const face = (n, cx, cz, len, ry) => {
@@ -75,11 +75,11 @@ export class World {
     // small things that make a building look lived in: pipes, cooling units, wires, rubble along the walls
     const q = rngOf(Math.round(x * 73 + z * 31) + 5), sd = q() < .5 ? -1 : 1, px0 = x + sd * (w / 2 + .06), pz0 = z + (q() - .5) * d * .7;
     B.cyl('steel', px0, h / 2, z + d / 2 - .3, .045, .045, h, 0x7d7668, 0, 8); B.box('steel', px0, h - .1, z + d / 2 - .3, .16, .16, .16, 0x6a6458);
-    if (q() < .7) { const y = h > 5 ? 4.6 : 2.45; B.box('paint', px0 + sd * .2, y, pz0, .42, .55, .8, 0xc9c5b8); B.cyl('poly', px0 + sd * .42, y, pz0, .22, .22, .02, 0x33353a, [0, 0, Math.PI / 2], 18); for (const s of [-1, 1]) B.box('steel', px0 + sd * .18, y - .3, pz0 + s * .3, .4, .03, .03, 0x55504a); B.box('poly', px0 + sd * .02, y - .9, pz0 + .3, .03, 1.2, .03, 0x2c2c2a); }
+    if (q() < .7 && !side) { const y = h > 5 ? 4.6 : 2.45; B.box('paint', px0 + sd * .2, y, pz0, .42, .55, .8, 0xc9c5b8); B.cyl('poly', px0 + sd * .42, y, pz0, .22, .22, .02, 0x33353a, [0, 0, Math.PI / 2], 18); for (const s of [-1, 1]) B.box('steel', px0 + sd * .18, y - .3, pz0 + s * .3, .4, .03, .03, 0x55504a); B.box('poly', px0 + sd * .02, y - .9, pz0 + .3, .03, 1.2, .03, 0x2c2c2a); }
     for (let i = 0; i < 9; i++) { const a = q() < .5, s = q() < .5 ? -1 : 1, o = .18 + q() * .5, k = .1 + q() * .2; B.add(q() < .6 ? 'brick' : 'concrete', boxGeo(k * 1.7, k * .8, k, 1), [a ? x + (q() - .5) * w : x + s * (w / 2 + o), k * .3, a ? z + s * (d / 2 + o) : z + (q() - .5) * d], 0xb59a86, [q() * .5, q() * 6, q() * .4]); }
     // rooftop clutter
-    if (r() < .6) { const rx = x + (r() - .5) * w * .5, rz = z + (r() - .5) * d * .5; B.cyl('paint', rx, h + .95, rz, .6, .6, 1.3, pick(r, [0x2a2c30, 0x3b5a78, 0xb9b6ac])); B.box('steel', rx, h + .18, rz, 1.1, .3, 1.1, 0x55504a); }
-    if (r() < .5) { const rx = x - w * .3, rz = z + d * .25; B.cyl('steel', rx, h + 1.2, rz, .03, .03, 2.4, 0x777777, 0, 6); for (let i = 0; i < 4; i++) B.box('steel', rx, h + 1.7 + i * .2, rz, .9 - i * .15, .025, .025, 0x888888); }
+    if (r() < .6 && !side) { const rx = x + (r() - .5) * w * .5, rz = z + (r() - .5) * d * .5; B.cyl('paint', rx, h + .95, rz, .6, .6, 1.3, pick(r, [0x2a2c30, 0x3b5a78, 0xb9b6ac])); B.box('steel', rx, h + .18, rz, 1.1, .3, 1.1, 0x55504a); }
+    if (r() < .5 && !side) { const rx = x - w * .3, rz = z + d * .25; B.cyl('steel', rx, h + 1.2, rz, .03, .03, 2.4, 0x777777, 0, 6); for (let i = 0; i < 4; i++) B.box('steel', rx, h + 1.7 + i * .2, rz, .9 - i * .15, .025, .025, 0x888888); }
     if (o.awning ?? r() < .4) {
       const s = o.door === 'n' ? -1 : 1, zz = z + s * (d / 2 + .95);
       B.add('cloth', boxGeo(Math.min(w * .8, 4.5), .04, 2, 2), [x, 2.55, zz], pick(r, [0x8c3b2e, 0x3f5f6b, 0xa8895a, 0x5a6b48]), [s * .2, 0, 0]);
@@ -213,7 +213,7 @@ export class World {
       for (const y of [3, 7.6]) { b.add('glass', boxGeo(.7, 1.9, .1), [x + dx * (S / 2) , y, z + dz * (S / 2)], 0x15181a, [0, ry, 0]); b.add('concrete', boxGeo(1.1, .2, .3), [x + dx * (S / 2 + .05), y - 1.05, z + dz * (S / 2 + .05)], 0xcdb99b, [0, ry, 0]); }
     }
     this.solid(x, 0, z, S + .3, H - .1, S + .3);
-    const W = 3.4; b.box('concrete', x, H - .15, z, W * 2, .3, W * 2, 0xc9b596); this.solid(x, H - .3, z, W * 2, .3, W * 2, { deck: true });
+    const W = 3.4; b.box('concrete', x, H - .15, z, W * 2, .3, W * 2, 0xc9b596); this.solid(x, H - .3, z, W * 2, .3, W * 2, { deck: true, mat: 'concrete' });
     const rail = (cx, cz, w, d) => { b.box('concrete', cx, H + .95, cz, w + .1, .14, d + .1, 0xd8c6aa); const L = Math.max(w, d), n = Math.round(L / .45); for (let i = 0; i <= n; i++) { const t = (i / n - .5) * L; b.cyl('concrete', cx + (w > d ? t : 0), H + .45, cz + (w > d ? 0 : t), .07, .09, .9, 0xc9b596, 0, 8); } this.solid(cx, H, cz, w, 1.1, d, { soft: true }); };
     rail(x, z - W + .1, W * 2, .14); rail(x - W + .1, z, .14, W * 2); rail(x + W - .1, z, .14, W * 2); rail(x - 2.05, z + W - .1, 2.7, .14); rail(x + 2.05, z + W - .1, 2.7, .14);
     for (const a of [-1, 1]) for (const c of [-1, 1]) { b.box('brick', x + a * 1.9, H + 1.9, z + c * 1.9, .55, 3.8, .55, tint, 3.2); this.solid(x + a * 1.9, H, z + c * 1.9, .55, 3.8, .55); }
@@ -259,12 +259,12 @@ export class World {
     if (items.includes('rifle')) { hang('rifle', -2.0, 1.36, 1.35); hang('rifle', -2.0, 1.86, 1.35); hang('rifle', -2.0, 2.32, 1.35); } if (items.includes('launcher')) { hang('launcher', 1.0, 1.42, 1.3); hang('launcher', 1.0, 2.0, 1.3); } else hang('mg', .9, 1.7, 1.3);
     if (items.includes('nade')) for (let i = 0; i < 6; i++) { const g = buildGrenade(), [px, pz] = at(-.5 + (i % 3) * .16, -D / 2 + .5 + (i / 3 | 0) * .16); g.scale.setScalar(1.5); g.position.set(px, .97, pz); this.root.add(g); stock.push(g); }
     const rect = side ? [x - D / 2 - .4, x + D / 2 + .4, z - W / 2 - .4, z + W / 2 + .4] : [x - W / 2 - .4, x + W / 2 + .4, z - D / 2 - .4, z + D / 2 + .4], [dx, dz] = at(0, D / 2 + 2); this.zones.push(rect); this.keep.push([x, z, 5]);
-    this.armouries.push({ x, z, rect, face, items, stock, door: { x: dx, z: dz }, t: 0 });
+    this.shelters.push({ x, z, rect }); this.armouries.push({ x, z, rect, face, items, stock, door: { x: dx, z: dz }, t: 0 });
   }
   helipad(x, z, ry = 0) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(5.4, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: A.tex.pad, roughness: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.position.set(x, .03, z); m.receiveShadow = true; this.root.add(m);
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; this.batch.cyl('steel', x + Math.cos(a) * 5.2, .07, z + Math.sin(a) * 5.2, .1, .13, .12, 0x3a3a36, 0, 10); this.batch.box('glow', x + Math.cos(a) * 5.2, .15, z + Math.sin(a) * 5.2, .1, .05, .1, 0x7dffb0); }
-    this.zones.push([x - 5.5, x + 5.5, z - 5.5, z + 5.5]); this.keep.push([x, z, 6.5]); this.pads.push({ x, z, ry });
+    this.zones.push([x - 5.5, x + 5.5, z - 5.5, z + 5.5]); this.keep.push([x, z, 6.5]); this.pads.push({ x, z, ry, y: 0, w: 11, d: 11 });
   }
   tank(x, z, ry = 0) { this.tankSpots.push({ x, z, ry }); this.keep.push([x, z, 6]); }
   flagpole(x, z) { this.batch.cyl('steel', x, 4, z, .04, .06, 8, 0xb8b8b0, 0, 8); this.solid(x, 0, z, .2, 6, .2); }
@@ -331,7 +331,7 @@ diffuseColor.rgb*=g;`);
       list.forEach((p, i) => { D.position.set(p.x, p.y, p.z); D.rotation.set(p.rx || 0, p.r, p.rz || 0); D.scale.set(p.s, p.s * (p.sy || 1), p.s); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (tint) m.setColorAt(i, col.setHSL(.09 + rnd() * .02, tint, .55 + rnd() * .3)); });
       m.castShadow = shadow; m.receiveShadow = true; root.add(m); return m;
     };
-    const onRoad = (x, z) => this.roads.some(r => r.pts.some((p, i) => { const q = r.pts[i + 1]; if (!q) return false; const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t) < r.w * .55; }));
+    const onRoad = (x, z) => this.onRoad(x, z);
     const kept = (x, z, r) => this.keep.some(k => Math.hypot(x - k[0], z - k[1]) < k[2] + r);
     // grass tufts, in clumps
     const g1 = new THREE.PlaneGeometry(1, .62); g1.translate(0, .29, 0); const g2 = g1.clone().rotateY(Math.PI / 2.0), grass = mergePlain([g1, g2]), list = []; const nn = grass.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, 1, 0);

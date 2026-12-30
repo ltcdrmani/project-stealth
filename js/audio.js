@@ -1,5 +1,13 @@
 // All sound is synthesised with Web Audio, so there are no audio files to load.
-let ctx, master, verb, noise, wind, engine, rotor, rain, patter, muted = false; const L = { x: 0, z: 0, yaw: 0 };
+// Footstep recipes. t: thump pitch, f: crunch pitch, d: crunch length, n: crunch level; then how each way of moving changes them.
+const GROUND = {
+  sand: { t: 72, tv: .5, td: .07, f: 850, d: .13, n: .95, type: 'bandpass', q: .6 }, road: { t: 84, tv: .55, td: .06, f: 1800, d: .08, n: .85, type: 'bandpass', q: .9 }, concrete: { t: 125, tv: .75, td: .05, f: 2900, d: .034, n: .8, type: 'bandpass', q: 1.3 },
+  wood: { t: 170, tv: 1.15, td: .1, f: 700, d: .06, n: .6, type: 'lowpass', q: 1 }, metal: { t: 215, tv: .6, td: .1, f: 3300, d: .05, n: .5, type: 'bandpass', q: 2.2, ring: 910 },
+}, GAIT = {
+  walk: { v: .15, p: .86, d: 1.1, t: .7, lag: .11 }, jog: { v: .22, p: 1, d: 1, t: 1, lag: .055, gear: .5 }, run: { v: .32, p: 1.12, d: .85, t: 1.35, lag: .03, gear: 1 },
+  climb: { v: .2, p: 1.15, d: .8, t: .8, lag: .07 }, jump: { v: .2, p: 1.3, d: 1.5, t: .7, gear: 1.2 }, land: { v: .38, p: .72, d: 2, t: 1.7, lag: .05, gear: 1.6 },
+};
+let ctx, master, verb, noise, wind, engine, rotor, rain, patter, trolley, muted = false; const L = { x: 0, z: 0, yaw: 0 };
 export const audio = {
   start() {
     if (ctx) { ctx.resume(); return; }
@@ -9,7 +17,7 @@ export const audio = {
     const ir = ctx.createBuffer(2, ctx.sampleRate * 1.8, ctx.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); let lp = 0; for (let i = 0; i < q.length; i++) { const t = i / q.length; lp += ((Math.random() * 2 - 1) - lp) * (.5 - .4 * t); q[i] = lp * Math.pow(1 - t, 3.2) * (i < 900 ? 0 : 1); } }
     verb = ctx.createConvolver(); verb.buffer = ir; const vg = ctx.createGain(); vg.gain.value = .55; verb.connect(vg).connect(master);
     const loop = (f, q, type = 'lowpass') => { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(master); s.start(); return { g: g.gain, f: b.frequency }; };
-    wind = loop(420, .8, 'bandpass'); rotor = loop(160, 1); rain = loop(1900, .4, 'bandpass'); patter = loop(5200, .5, 'highpass'); const lfo = ctx.createOscillator(), la = ctx.createGain(); lfo.frequency.value = 13; lfo.type = 'sawtooth'; la.gain.value = 120; lfo.connect(la).connect(rotor.f); lfo.start();
+    wind = loop(420, .8, 'bandpass'); rotor = loop(160, 1); rain = loop(1900, .4, 'bandpass'); patter = loop(5200, .5, 'highpass'); trolley = loop(1500, 5, 'bandpass'); const lfo = ctx.createOscillator(), la = ctx.createGain(); lfo.frequency.value = 13; lfo.type = 'sawtooth'; la.gain.value = 120; lfo.connect(la).connect(rotor.f); lfo.start();
     const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 38; o2.frequency.value = 57; f.type = 'lowpass'; f.frequency.value = 190; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g).connect(master); o.start(); o2.start(); engine = { g: g.gain, o, o2 };
   },
   mute(v) { muted = v; if (master) master.gain.setTargetAtTime(v ? 0 : .8, ctx.currentTime, .05); }, get muted() { return muted; },
@@ -32,7 +40,15 @@ export const audio = {
   thunder(near = .5) { if (!ctx || muted) return; const o = this.out(null, 0, .35 + .6 * near); if (near > .45) { this.burst(o, 7000, 900, .22, .8 * near); this.burst(o, 4200, 500, .3, .6 * near, 'lowpass', .7, .1); } for (let i = 0; i < 6; i++) this.burst(o, 420 - i * 45, 45, 1.2 + Math.random() * .9, .9 - i * .11, 'lowpass', .8, .06 + i * (.28 + Math.random() * .22)); this.tone(o, 58, 24, 1.9, .55, 'sine', .08); },
   click(f = 2200, v = .25, at = 0) { if (!ctx || muted) return; this.burst(this.out(null, 0, v), f, f * .6, .04, 1, 'bandpass', 5, at); },
   reload(id, dur) { this.click(1500, .4, .08); this.click(900, .5, dur * .35); this.click(1800, .5, dur * .68); this.click(2600, .5, dur * .88); this.click(2100, .5, dur * .94); },
-  step(run, x, z, v = 1) { if (!ctx || muted) return; this.burst(this.out(x, z, (run ? .13 : .07) * v, 5), 900 + Math.random() * 400, 260, .09, 1, 'bandpass', .8); },
+  foot(how, ground, x, z, v = 1, wet = 0) {
+    if (!ctx || muted) return; const G = GROUND[ground] || GROUND.sand, M = GAIT[how] || GAIT.walk, far = x != null && Math.hypot(x - L.x, z - L.z) > 12, o = this.out(x, z, M.v * v, 6), r = () => .9 + Math.random() * .2;
+    this.tone(o, G.t * M.p * r(), G.t * .5, G.td * M.d, G.tv * M.t); this.burst(o, G.f * M.p * r(), G.f * .4, G.d * M.d, G.n, G.type, G.q); if (far) return; // heel, then toe
+    if (M.lag) this.burst(o, G.f * 1.3 * r(), G.f * .6, G.d * .75, G.n * .5, G.type, G.q, M.lag); if (G.ring) { this.tone(o, G.ring * r(), G.ring * .96, .17 * M.d, .2 * M.t); this.tone(o, G.ring * 2.41 * r(), G.ring * 2.3, .09, .08 * M.t); }
+    if (M.gear) this.burst(o, 4300 * r(), 3000, .045, .2 * M.gear, 'bandpass', 3.5, .025); // straps and pouches
+    if (wet > .3) { this.burst(o, 2500, 700, .17, .55 * wet, 'bandpass', .6, .012); this.burst(o, 6000, 3600, .08, .16 * wet, 'highpass', .7, .05); }
+  },
+  breath(v) { if (!ctx || muted) return; const o = this.out(null, 0, .05 * v); this.burst(o, 1500, 2100, .26, .55, 'bandpass', 1.6); this.burst(o, 1150, 620, .4, 1, 'bandpass', 1.4, .34); },
+  whirr(v) { if (!ctx) return; const t = ctx.currentTime; trolley.g.setTargetAtTime(v ? .1 + v * .012 : 0, t, .08); trolley.f.setTargetAtTime(700 + v * 120, t, .1); },
   slash() { if (!ctx || muted) return; this.burst(this.out(null, 0, .35), 900, 4200, .16, 1, 'bandpass', 2.5); }, stab() { if (!ctx || muted) return; this.burst(this.out(null, 0, .7), 900, 160, .12, 1); this.tone(this.out(null, 0, .4), 120, 50, .1, 1); },
   hurt() { if (!ctx || muted) return; const o = this.out(null, 0, .5); this.tone(o, 130, 62, .17, .8, 'sawtooth'); this.burst(o, 700, 200, .14, .8); }, hit() { this.click(3200, .22); }, dry() { this.click(2600, .3); },
   pick() { if (!ctx || muted) return; const o = this.out(null, 0, .16); [523, 659, 784].forEach((f, i) => this.tone(o, f, f, .28, .7, 'sine', i * .08)); }, radio() { if (!ctx || muted) return; const o = this.out(null, 0, .11); this.burst(o, 2400, 1900, .12, 1, 'bandpass', 3); this.tone(o, 1150, 1150, .07, .5, 'square', .12); },

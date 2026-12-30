@@ -13,6 +13,7 @@ import { Game } from './game.js';
 import { Hud } from './hud.js';
 import { audio } from './audio.js';
 import { LEVELS } from './levels.js';
+import { GRADES } from './threat.js';
 import { WEAPONS } from './weapons.js';
 import { initInput, whenFlying, capture, uncapture, mouse, release, tap, voice, held, runCommand } from './input.js';
 
@@ -58,9 +59,9 @@ function show(id) { for (const s of screens) $(s).hidden = s !== id; $('screen')
 const nap = () => new Promise(r => setTimeout(r, 30));
 async function loadLevel(i, menu) { if (busy) return; busy = true; show('load'); $('loadTxt').textContent = menu ? 'Loading' : LEVELS[i].name; await nap(); try { await game.load(i, undefined, menu ? 'clear' : qs.get('weather')); for (const s of [game.fx.smoke, game.fx.fire]) s.m.uniforms.uH.value = H * renderer.getPixelRatio(); const T = game.world.time; grade.uniforms.night.value = T.sky === 'night' ? 1 : 0; renderer.compile(scene, camera); checks = 0; } finally { busy = false; } }
 async function menu() { await loadLevel(5, true); game.state = 'menu'; const c = Math.min(cur, 9); $('go').textContent = c ? `Continue: mission ${c + 1}` : 'Start mission 1'; $('qualB').textContent = 'Graphics: ' + QN[Q]; show('menu'); }
-async function brief(i) { cur = i; store.set('cur', i); await loadLevel(i); const L = LEVELS[i]; game.state = 'menu'; $('bPlace').textContent = `Mission ${i + 1}. ${L.place}`; $('bName').textContent = L.name; $('bText').textContent = L.brief; $('bTip').textContent = L.tip; show('brief'); }
+async function brief(i) { cur = i; store.set('cur', i); await loadLevel(i); const L = LEVELS[i]; game.state = 'menu'; $('bPlace').textContent = `Mission ${i + 1}. ${L.place}`; $('bName').textContent = L.name; $('bText').textContent = L.brief; $('bTip').textContent = L.tip; $('bHard').textContent = `Difficulty ${i + 1} of 10: ${GRADES[i]}`; show('brief'); }
 function play() { audio.start(); audio.pause(false); game.state = 'play'; show(null); capture(); }
-function list() { $('list').replaceChildren(...LEVELS.map((L, i) => { const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('b'), d = document.createElement('div'), s = document.createElement('span'); n.textContent = i + 1; d.textContent = L.name; s.textContent = L.place; d.append(s); b.append(n, d); b.disabled = i >= open; b.onclick = () => brief(i); li.append(b); return li; })); $('unlock').hidden = open >= 10; }
+function list() { $('list').replaceChildren(...LEVELS.map((L, i) => { const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('b'), d = document.createElement('div'), s = document.createElement('span'); n.textContent = i + 1; d.textContent = L.name; s.textContent = `${L.place}. ${GRADES[i]}`; d.append(s); b.append(n, d); b.disabled = i >= open; b.onclick = () => brief(i); li.append(b); return li; })); $('unlock').hidden = open >= 10; }
 $('go').onclick = () => { audio.start(); brief(Math.min(cur, 9)); }; $('pickB').onclick = () => { list(); show('pick'); }; $('helpB').onclick = () => { from = 'menu'; show('help'); }; $('unlock').onclick = () => { open = 10; store.set('open', 10); list(); }; $('qualB').onclick = () => { const q = (Q + 1) % 3; store.set('q', q); scale = 1; pipeline(q); auto = false; $('qualB').textContent = 'Graphics: ' + QN[q]; };
 function endless(v) { game.endless = v; store.set('endless', v); document.querySelectorAll('.godB').forEach(b => b.textContent = 'Infinite health: ' + (v ? 'On' : 'Off')); }
 endless(store.get('endless', true)); document.querySelectorAll('.godB').forEach(b => b.onclick = () => endless(!game.endless));
@@ -70,7 +71,7 @@ document.querySelectorAll('.back').forEach(b => b.onclick = () => show(from)); d
 const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 Object.assign(game.ui, {
   aimbot() { aimbot(!game.bot); hud.toast(game.bot ? 'Aimbot on: hold fire and it locks onto the nearest enemy' : 'Aimbot off'); },
-  level: G => { hud.weapon(G); }, objective: (...a) => hud.objective(...a), count: n => hud.count(n), toast: t => hud.toast(t), hit: k => hud.hit(k), kill() {}, hitFrom: a => hud.hitFrom(a), weapon: G => hud.weapon(G),
+  level: G => { hud.weapon(G); hud.map.load(G); }, objective: (...a) => hud.objective(...a), count: n => hud.count(n), toast: t => hud.toast(t), hit: k => hud.hit(k), kill() {}, hitFrom: a => hud.hitFrom(a), weapon: G => hud.weapon(G),
   pause() { if (game.state === 'play') { game.state = 'pause'; audio.pause(true); show('paused'); } else if (game.state === 'pause') play(); }, voice: () => voice.toggle(t => hud.toast(t)),
   dead() { show('dead'); }, won(G) { const s = G.stats; open = Math.max(open, Math.min(10, cur + 2)); store.set('open', open); store.set('cur', Math.min(9, cur + 1)); setTimeout(() => { if (game.state !== 'won') return; const nx = LEVELS[cur + 1]; $('wTitle').textContent = nx ? 'Mission complete' : 'Everyone is home'; const gain = nx && nx.weapon > LEVELS[cur].weapon ? ` New weapon: ${WEAPONS[nx.weapon].name.toLowerCase()}.` : ''; $('wText').textContent = nx ? `Next: ${nx.name}.${gain}` : 'All ten missions complete. Jai Hind.'; $('wStats').replaceChildren(...[['Time', time(s.time)], ['Enemies down', s.kills], ['Accuracy', s.shots ? Math.round(Math.min(1, s.hits / s.shots) * 100) + '%' : 'Knife only'], ['Times hit down', s.deaths]].flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); $('nextB').textContent = nx ? 'Next mission' : 'Finish'; show('won'); }, cur === 9 ? 4500 : 2200); },
 });

@@ -25,11 +25,11 @@ export class Enemy {
     const t = this.t = TYPES[type]; this.G = G; this.type = type; this.tag = o.g; this.x = this.hx = x; this.z = this.hz = z; this.y = 0; this.vy = 0; this.still = t.still || o.still;
     if (o.tw) { const w = G.world.towers[o.tw]; this.x = this.hx = w.x + (o.dx || 0); this.z = this.hz = w.z + (o.dz || 0); this.y = w.y; this.still = this.perch = true; }
     else if (!G.world.phys.free(x, z)) { const c = G.world.phys.nearestFree(x, z); if (c) { this.x = this.hx = c[0] + .5 - G.world.hx; this.z = this.hz = c[1] + .5 - G.world.hz; } }
-    this.hp = this.max = t.hp * (type === 'boss' ? 1 : G.diff.hp); this.yaw = o.yaw ?? Math.random() * 6.3; this.patrol = o.p ? [[this.x, this.z], o.p] : null; this.pi = 1; this.state = 'patrol'; this.aware = 0; this.see = false; this.sense = Math.random() * .2; this.rest = 1; this.shots = 0; this.cool = 0; this.lost = 0; this.path = []; this.think = 0; this.pause = Math.random() * 3; this.speed = 0; this.alive = true; this.last = null; this.stuck = 0; this.stepT = 0;
+    this.hp = this.max = t.hp * (type === 'boss' ? 1.4 : G.diff.hp); this.yaw = o.yaw ?? Math.random() * 6.3; this.patrol = o.p ? [[this.x, this.z], o.p] : null; this.pi = 1; this.state = 'patrol'; this.aware = 0; this.see = false; this.sense = Math.random() * .2; this.rest = 1; this.shots = 0; this.cool = 0; this.lost = 0; this.path = []; this.think = 0; this.pause = Math.random() * 3; this.speed = 0; this.alive = true; this.last = null; this.stuck = 0; this.stepT = 0;
     this.rig = new Soldier(G.scene, t.uniform, t.gun); if (t.scale) this.rig.root.scale.setScalar(t.scale); if (o.hunt) { this.alert(true); this.hunt = true; }
   }
   get eye() { return { x: this.x, y: this.y + 1.55, z: this.z }; }
-  alert(quiet) { if (this.state === 'combat' || !this.alive) return; this.state = 'combat'; this.rest = this.G.diff.react * (.7 + Math.random() * .6); this.lost = 0; this.last = { x: this.G.player.x, z: this.G.player.z }; this.think = 0; if (!quiet) for (const e of this.G.enemies) if (e !== this && e.alive && Math.hypot(e.x - this.x, e.z - this.z) < 16) e.hear(this.last); }
+  alert(quiet) { if (this.state === 'combat' || !this.alive) return; this.state = 'combat'; this.rest = this.G.diff.react * (.7 + Math.random() * .6); this.lost = 0; this.last = { x: this.G.player.x, z: this.G.player.z }; this.think = 0; if (!quiet) for (const e of this.G.enemies) if (e !== this && e.alive && Math.hypot(e.x - this.x, e.z - this.z) < this.G.diff.call) e.hear(this.last); }
   hear(p) { if (this.state === 'combat' || !this.alive) return; this.state = 'search'; this.last = { ...p }; this.path = []; this.think = 0; this.searchT = 9; this.aware = Math.max(this.aware, .5); }
   hurt(d, from) { if (!this.alive) return; this.hp -= d; this.flinch = .18; if (this.type === 'boss' && !this.called && this.hp < this.max * .5) { this.called = true; this.G.bossCall(this); } if (this.hp <= 0) { this.alive = false; this.rig.kill(); this.deadT = 0; this.G.onKill(this); } else if (from) this.alert(); }
   goto(x, z) { this.path = this.G.world.phys.path(this.x, this.z, x, z); }
@@ -57,16 +57,16 @@ export class Enemy {
       else if (!this.still) {
         if ((this.think -= dt) <= 0) {
           this.think = 1.8 + Math.random() * 2;
-          if (P.y > 4 && (!P.tank || P.tank.air) && !(this.see && dist > 14 && dist < t.far)) { // player is up a tower: back off to where shots are possible, for both sides
+          if (P.y > 3 && (!P.tank || P.tank.air) && !(this.see && dist > 14 && dist < t.far)) { // player is up a tower: back off to where shots are possible, for both sides
             for (let k = 0; k < 8; k++) { const a = Math.random() * 6.3, r = 17 + Math.random() * 12, nx = P.x + Math.cos(a) * r, nz = P.z + Math.sin(a) * r; if (Math.abs(nx) < G.world.hx - 2 && Math.abs(nz) < G.world.hz - 2 && ph.free(nx, nz) && ph.los({ x: nx, y: 1.5, z: nz }, { x: P.x, y: P.y + 1.35, z: P.z })) { this.goto(nx, nz); this.think = 5; break; } }
           } else if (!this.see || dist > t.far) { this.goto(this.last.x + (Math.random() - .5) * 3, this.last.z + (Math.random() - .5) * 3); if (this.hunt) this.last = { x: P.x, z: P.z }; }
-          else { const a = Math.atan2(-dz, -dx) + (Math.random() - .5) * 1.5, r = Math.max(t.near, Math.min(t.far * .8, dist + (Math.random() - .6) * 7)), nx = P.x + Math.cos(a) * r, nz = P.z + Math.sin(a) * r; if (ph.free(nx, nz)) this.goto(nx, nz); }
+          else { const a = Math.atan2(-dz, -dx) + (Math.random() - .5) * D.flank, r = Math.max(t.near, Math.min(t.far * .8, dist + (Math.random() - .6) * 7)), nx = P.x + Math.cos(a) * r, nz = P.z + Math.sin(a) * r; if (ph.free(nx, nz)) this.goto(nx, nz); }
         }
-        this.walk(dt, this.shots > 0 && this.see ? 1.5 : t.speed * (this.flinch > 0 ? .4 : 1));
+        this.walk(dt, this.shots > 0 && this.see ? 1.5 : t.speed * D.fast * (this.flinch > 0 ? .4 : 1));
       } else this.speed = 0;
       if (this.see) { this.yaw = turn(this.yaw, toP, 6.5 * dt); aiming = true; } else if (this.speed > .3) this.yaw = turn(this.yaw, this.mdir, 6 * dt); else this.yaw = turn(this.yaw, yawTo(this.last.x - this.x, this.last.z - this.z), 3 * dt);
       if (!this.hunt && this.lost > 11) { this.state = 'search'; this.searchT = 7; this.think = 0; }
-      this.rest -= dt; this.cool -= dt;
+      this.rest -= dt; this.cool -= dt; if (D.nade && !P.dead && !P.tank && G.lobT <= 0 && this.lost < 5 && dist > 8 && dist < 27 && !t.rocket && !t.still && (this.lobT = (this.lobT ?? 2 + Math.random() * 3) - dt) <= 0) { this.lobT = 4 + Math.random() * 4; if (Math.random() < D.nade) G.lob(this); }
       if (this.see && !P.dead && Math.abs(angDiff(this.yaw, toP)) < .35) {
         if (this.rest <= 0 && this.shots <= 0) { if (t.warn && !this.warned) { this.warned = true; this.rest = t.warn; G.fx.fire.emit(this.x, this.y + 1.6, this.z, 0, 0, 0, .8, 1.6, .4, 6, 1, .6, 1); } else { this.warned = false; this.shots = Math.ceil(t.burst * (.6 + Math.random() * .6)); } }
         if (this.shots > 0 && this.cool <= 0) { this.shots--; this.cool = t.rate; if (!this.shots) this.rest = t.rest * D.rest * (.7 + Math.random() * .7); this.fire(dist); }
@@ -74,14 +74,14 @@ export class Enemy {
     }
     if (this.path.length === 0 && this.state !== 'patrol' && this.speed > 0 && this.still) this.speed = 0;
     if (!this.perch) { const g = ph.ground(this.x, this.z, this.y + .05); this.y += (g - this.y) * Math.min(1, dt * 12); }
-    if (this.speed > .5 && dist < 30 && (this.stepT -= dt * this.speed) <= 0) { this.stepT = 1.5; audio.step(this.speed > 2.4, this.x, this.z, 1.6); }
+    if (this.speed > .5 && dist < 30 && (this.stepT -= dt * this.speed) <= 0) { const how = this.speed < 2 ? 'walk' : this.speed < 3.3 ? 'jog' : 'run'; this.stepT = { walk: .8, jog: 1.3, run: 1.6 }[how]; audio.foot(how, G.world.surface(this.x, this.z, this.y), this.x, this.z, 1.7, this.y > .3 ? 0 : G.weather.now.wet); }
     const L = Math.hypot(dx, dy, dz) || 1; this.rig.update(dt, { x: this.x, y: this.y, z: this.z, yaw: this.yaw, speed: this.speed, back: this.speed > .5 && this.mdir != null && Math.abs(angDiff(this.yaw, this.mdir)) > 1.9, aiming, dir: aiming ? new THREE.Vector3(dx / L, dy / L, dz / L) : null });
   }
   fire(dist) {
     const G = this.G, P = G.player, t = this.t, m = this.rig.muzzle(new THREE.Vector3()), to = new THREE.Vector3(P.x, P.y + (P.tank ? 1.6 : 1.2), P.z), d = to.clone().sub(m).normalize(); this.rig.recoil = 1;
     if (t.rocket) { G.shoot({ from: m, dir: d.add(new THREE.Vector3((Math.random() - .5) * .05, .02, (Math.random() - .5) * .05)).normalize(), speed: 30, dmg: 42 + G.level * 2, blast: 4.2, enemy: true, rocket: true }); audio.shot('rocket', this.x, this.z); G.fx.puff(m.x - d.x * 1.6, m.y, m.z - d.z * 1.6, 5, 1.8, 1, .4, [.8, .78, .74], .4, 1.6); return; }
     G.fx.muzzle(m, d, t.gun === 'mg' ? 1.2 : .9); audio.shot(t.gun, this.x, this.z);
-    let p = G.diff.acc * t.acc * Math.max(.15, 1.25 - dist / (t.far * 1.5)); if (P.speed > 2.5) p *= .62; if (P.y > 4) p *= P.tank ? 1.3 : .5; if (P.air) p *= .6; const hit = (P.tank && !P.tank.air) || Math.random() < p * (P.tank ? 1.5 : 1), miss = hit ? .12 : .9;
+    let p = G.diff.acc * t.acc * Math.max(.15, 1.25 - dist / (t.far * 1.5)); if (P.speed > 2.5) p *= .62; if (P.y > 3) p *= P.tank ? 1.3 : .5; if (P.air) p *= .6; const hit = (P.tank && !P.tank.air) || Math.random() < p * (P.tank ? 1.5 : 1), miss = hit ? .12 : .9;
     const e = to.clone().add(new THREE.Vector3((Math.random() - .5) * 2 * miss, (Math.random() - .3) * miss, (Math.random() - .5) * 2 * miss)); const r = e.clone().sub(m).normalize(), L = hit ? m.distanceTo(e) : Math.min(90, G.world.phys.ray(m, r, 90), r.y < 0 ? -m.y / r.y : 90), end = m.clone().addScaledVector(r, L); G.fx.tracer(m, end, [6, 2.6, 1]);
     if (hit) G.hurtPlayer(G.diff.dmg * t.dmg * (P.tank ? P.tank.air ? 1.2 : .2 : 1), this); else if (L < 85) G.fx.impact(end);
   }
@@ -89,7 +89,7 @@ export class Enemy {
 }
 
 export class EnemyTank {
-  constructor(G, x, z, o = {}) { this.G = G; this.x = x; this.z = z; this.y = 0; this.yaw = o.yaw ?? Math.PI; this.tag = o.g || 'etank'; this.hp = this.max = 420 + G.level * 18; this.alive = true; this.isTank = true; this.reload = 3 + Math.random() * 2; this.think = 0; this.path = []; this.ty = this.yaw; this.speed = 0; this.m = buildTank('enemy'); G.scene.add(this.m.root); this.see = false; this.sense = 0; this.home = [x, z]; this.box = G.world.solid(x, 0, z, 3.6, 2.3, 3.6, { mobile: this }); this.pitch = 0; }
+  constructor(G, x, z, o = {}) { this.G = G; this.x = x; this.z = z; this.y = 0; this.yaw = o.yaw ?? Math.PI; this.tag = o.g || 'etank'; this.hp = this.max = 420 + G.level * 45; this.alive = true; this.isTank = true; this.reload = 3 + Math.random() * 2; this.think = 0; this.path = []; this.ty = this.yaw; this.speed = 0; this.m = buildTank('enemy'); G.scene.add(this.m.root); this.see = false; this.sense = 0; this.home = [x, z]; this.box = G.world.solid(x, 0, z, 3.6, 2.3, 3.6, { mobile: this }); this.pitch = 0; }
   hurt(d) { if (!this.alive) return; this.hp -= d; this.awake = true; if (this.hp <= 0) { this.alive = false; const g = this.G; g.fx.explode(this.x, 1.6, this.z, 9); audio.boom(this.x, this.z, 1.2); g.burn(this.m.root); g.fx.blaze(this.x, 1.9, this.z, 1.4, 60); this.m.turret.rotation.z = .12; this.m.turret.position.y += .1; g.onKill(this); } }
   hear() { this.awake = true; } alert() { this.awake = true; }
   update(dt) {
@@ -99,7 +99,7 @@ export class EnemyTank {
       if ((this.think -= dt) <= 0) { this.think = 4 + Math.random() * 3; if (!this.see || d > 42) this.path = ph.path(this.x, this.z, P.x + (Math.random() - .5) * 14, P.z + (Math.random() - .5) * 14, true); else if (Math.random() < .7) { const a = Math.random() * 6.3; this.path = ph.path(this.x, this.z, this.x + Math.cos(a) * 11, this.z + Math.sin(a) * 11, true); } else this.path = []; }
       const p = this.path[0]; if (p && !(this.see && d < 13)) { const w = yawTo(p.x - this.x, p.z - this.z); this.yaw = turn(this.yaw, w, .95 * dt); if (Math.hypot(p.x - this.x, p.z - this.z) < 2) this.path.shift(); else if (Math.abs(angDiff(this.yaw, w)) < .5) sp = 4.2; }
       const aim = this.see ? yawTo(dx, dz) : this.yaw; this.ty = turn(this.ty, aim, 1.15 * dt); this.reload -= dt;
-      if (this.see && this.reload < 0 && Math.abs(angDiff(this.ty, yawTo(dx, dz))) < .07) { this.reload = Math.max(2.6, 4.6 - G.level * .16); const m = this.m.barrel.localToWorld(new THREE.Vector3(0, 0, -4.5)), lead = d / 48; const to = new THREE.Vector3(P.x + (P.vx || 0) * lead * .55 + (Math.random() - .5) * 2.2, P.y + (P.tank ? 1.2 : .5), P.z + (P.vz || 0) * lead * .55 + (Math.random() - .5) * 2.2); G.shoot({ from: m, dir: to.sub(m).normalize(), speed: 48, dmg: 48 + G.level * 2, blast: 4.5, enemy: true }); G.fx.muzzle(m, new THREE.Vector3(-Math.sin(this.ty), 0, -Math.cos(this.ty)), 5); audio.shot('cannon', this.x, this.z); this.kick = 1; }
+      if (this.see && this.reload < 0 && Math.abs(angDiff(this.ty, yawTo(dx, dz))) < .07) { this.reload = Math.max(2, 4.6 - G.level * .25); const m = G.muzzle(this, this.m.barrel.localToWorld(new THREE.Vector3(0, 0, -4.5))), lead = d / 48; const to = new THREE.Vector3(P.x + (P.vx || 0) * lead * .55 + (Math.random() - .5) * 2.2, P.y + (P.tank ? 1.2 : .5), P.z + (P.vz || 0) * lead * .55 + (Math.random() - .5) * 2.2); G.shoot({ from: m, dir: to.sub(m).normalize(), speed: 48, dmg: 48 + G.level * 2, blast: 4.5, enemy: true }); G.fx.muzzle(m, new THREE.Vector3(-Math.sin(this.ty), 0, -Math.cos(this.ty)), 5); audio.shot('cannon', this.x, this.z); this.kick = 1; }
     }
     this.speed += (sp - this.speed) * Math.min(1, dt * 2); if (this.speed > .05) ph.move(this, -Math.sin(this.yaw) * this.speed * dt, -Math.cos(this.yaw) * this.speed * dt, R, 2.3, .5, b => G.crush(b)); if (this.speed > 1 && Math.random() < dt * 8) G.fx.puff(this.x + Math.sin(this.yaw) * 3, .3, this.z + Math.cos(this.yaw) * 3, 1, 2.6, 1.6, .3);
     Object.assign(this.box, { x0: this.x - 1.8, x1: this.x + 1.8, z0: this.z - 1.8, z1: this.z + 1.8 }); ph.boxes.push(this.box); this.kick = (this.kick || 0) * Math.exp(-dt * 6);

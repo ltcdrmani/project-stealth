@@ -1,6 +1,6 @@
 // Procedural vehicles. All point along -Z.
 import * as THREE from 'three';
-import { A, Batch } from './assets.js';
+import { A, Batch, boxGeo } from './assets.js';
 
 const V = (x, y) => new THREE.Vector2(x, y);
 // Extrudes a side profile (list of [z,y]) across the vehicle's width.
@@ -11,7 +11,7 @@ function profile(pts, width, bevel = .03) {
 const wheelRot = [0, 0, Math.PI / 2];
 
 export function buildTank(kind = 'enemy') {
-  const pal = kind === 'player' ? [0x6f6a48, 0x565538, 0x7d7654] : [0x8a7450, 0x6e5a3c, 0x9a835c], dark = 0x25231f;
+  const titan = kind === 'titan', pal = titan ? [0x34393c, 0x23272a, 0x454b4f] : kind === 'player' ? [0x6f6a48, 0x565538, 0x7d7654] : [0x8a7450, 0x6e5a3c, 0x9a835c], dark = 0x25231f;
   const h = new Batch(), root = new THREE.Group();
   h.add('paint', profile([[-3.35, .95], [-2.5, 1.42], [3.0, 1.5], [3.3, 1.2], [3.1, .55], [-2.9, .5]], 2.3), [0, 0, 0], pal[0]);
   for (const s of [-1, 1]) {
@@ -48,10 +48,42 @@ export function buildTank(kind = 'enemy') {
   turret.add(t.build());
   const barrel = new THREE.Group(); barrel.position.set(0, .42, -1.5); turret.add(barrel); const b = new Batch(), rx = [Math.PI / 2, 0, 0];
   b.box('paint', 0, 0, -.12, .74, .46, .5, pal[1]); b.cyl('paint', 0, 0, -.6, .15, .2, .7, pal[2], rx, 18); b.cyl('paint', 0, 0, -2.4, .085, .105, 3.7, pal[0], rx, 18); b.cyl('paint', 0, 0, -2.5, .15, .15, .7, pal[2], rx, 18); b.cyl('steel', 0, 0, -4.2, .1, .1, .22, 0x34322c, rx, 18); b.cyl('gun', .27, .05, -.6, .025, .025, .6, 0x2a2a2c, rx, 8);
-  barrel.add(b.build());
+  if (titan) { // a second gun, missile boxes and lit armour
+    const T2 = new Batch(); for (const s of [-1, 1]) { T2.cyl('paint', s * .4, 0, -.6, .15, .2, .7, pal[2], rx, 18); T2.cyl('paint', s * .4, 0, -2.4, .1, .13, 3.8, pal[0], rx, 18); T2.cyl('paint', s * .4, 0, -2.7, .17, .17, .6, 0xb5651d, rx, 18); T2.box('steel', s * .4, 0, -4.35, .3, .2, .4, 0x1d1f20); } T2.box('paint', 0, 0, -.12, 1.3, .52, .6, pal[1]); T2.box('steel', 0, 0, -3.3, .8, .08, .16, 0x1d1f20); barrel.add(T2.build());
+    const X = new Batch(); for (const s of [-1, 1]) { X.box('paint', s * 1.72, .72, .35, .72, .74, 1.7, pal[1], 1, [-.12, 0, 0]); X.box('steel', s * 1.4, .5, .35, .3, .2, .7, 0x1d1f20); for (const u of [-.17, .17]) for (const v of [-.17, .17]) X.cyl('poly', s * 1.72 + u, .82 + v, -.52, .125, .125, .06, 0x070707, [Math.PI / 2 - .12, 0, 0], 16); X.box('glow', s * 1.33, .36, -.35, .03, .06, .95, 0xff9a3c); X.box('glow', s * .86, .3, -1.02, .5, .05, .03, 0xff9a3c); X.box('paint', s * 1.72, .72, 1.18, .74, .1, .06, 0xb5651d); } turret.add(X.build());
+    const K = new Batch(); for (const s of [-1, 1]) { K.box('paint', s * 1.98, 1.0, -.1, .1, .85, 5.9, pal[1], 1, [0, 0, s * .1]); for (let i = 0; i < 6; i++) K.box('paint', s * 2.05, 1.05, -2.5 + i * .97, .06, .6, .8, pal[i % 3], 1, [0, 0, s * .1]); K.box('glow', s * .85, 1.14, -3.24, .34, .1, .03, 0xfff2d0); K.box('glow', s * 2.09, 1.36, 0, .02, .04, 5.2, 0xff9a3c); } K.add('paint', profile([[-3.9, .55], [-3.35, 1.12], [-3.2, 1.12], [-3.2, .4], [-3.75, .4]], 3.3, .03), [0, 0, 0], 0xb5651d); root.add(K.build()); root.scale.setScalar(1.1);
+  } else barrel.add(b.build());
   if (kind === 'player') { const f = new Batch(); f.cyl('steel', 1.05, 1.5, 1.4, .012, .015, 1.7, 0xb0b0a8, 0, 6); turret.add(f.build()); }
   return { root, turret, barrel };
 }
+
+// A fast armoured buggy with a six-barrelled gun and rocket pods on the roof.
+export function buildBuggy() {
+  const root = new THREE.Group(), b = new Batch(), C = 0xb8641c, C2 = 0x2b2e30, K = 0x17181a, rx = [Math.PI / 2, 0, 0];
+  b.add('hull', profile([[-2.35, .72], [-2.42, 1.0], [-1.25, 1.3], [-.55, 1.98], [.75, 2.04], [1.35, 1.52], [2.2, 1.45], [2.28, .72]], 1.62, .07), [0, 0, 0], C);
+  b.box('steel', 0, .6, 0, 1.3, .2, 4.3, C2); b.add('glass', boxGeo(1.4, .04, .86), [0, 1.67, -.92], 0x0e161c, [.77, 0, 0]); b.box('hull', 0, 1.36, 1.8, 1.3, .16, .9, C2); for (let i = 0; i < 5; i++) b.box('poly', 0, 1.46, 1.5 + i * .15, 1.1, .03, .06, K);
+  for (const s of [-1, 1]) {
+    b.box('glass', s * .82, 1.68, .02, .03, .36, .86, 0x0e161c); b.box('hull', s * .84, 1.12, .1, .06, .5, 1.5, C2); b.box('steel', s * .95, .66, .05, .22, .1, 1.7, C2);
+    for (const z of [-1.55, 1.5]) { b.add('hull', new THREE.TorusGeometry(.64, .16, 8, 16, Math.PI), [s * 1.02, .62, z], C2, [0, Math.PI / 2, 0], [1, 1, 1.5]); for (const k of [-.16, .16]) b.box('steel', s * .72, .62, z + k, .55, .06, .07, 0x55524a, 1, [0, 0, s * .12]); b.cyl('steel', s * .72, .95, z, .06, .06, .7, 0xc9a03a, [0, 0, s * .5], 10); }
+    b.cyl('steel', s * .76, 1.72, -1.02, .035, .035, 1.05, K, [-.8, 0, 0], 8); b.cyl('steel', s * .76, 2.12, .1, .035, .035, 1.4, K, rx, 8); b.cyl('steel', s * .76, 1.8, 1.15, .035, .035, .95, K, [.82, 0, 0], 8);
+    b.cyl('steel', s * .5, 1.02, -2.42, .15, .15, .08, 0xd8d4c6, rx, 18); b.box('glow', s * .5, 1.02, -2.47, .2, .16, .02, 0xfff2d0); b.box('glow', s * .62, 1.18, 2.27, .3, .07, .03, 0xd8241a); b.cyl('steel', s * .45, .86, 2.4, .07, .08, .5, 0x4a443c, rx, 14);
+  }
+  for (const [y, z] of [[.72, -2.62], [1.05, -2.58]]) b.cyl('steel', 0, y, z, .045, .045, 1.5, K, wheelRot, 8); for (let i = 0; i < 4; i++) b.box('glow', -.42 + i * .28, 2.13, -.62, .18, .1, .05, 0xfff2d0); b.box('steel', 0, 2.13, -.58, 1.3, .13, .06, K); b.cyl('steel', -.7, 2.6, 1.3, .008, .015, 1.6, 0x222222, 0, 5);
+  root.add(b.build());
+  const w = new Batch(); w.add('poly', new THREE.TorusGeometry(.42, .19, 12, 28), [0, 0, 0], 0x1b1a19, [0, Math.PI / 2, 0], [1, 1, 1.15]); w.cyl('steel', 0, 0, 0, .3, .3, .3, 0x4c4a44, wheelRot, 18); w.cyl('steel', 0, 0, 0, .1, .1, .42, 0xc9a03a, wheelRot, 12); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; w.box('steel', 0, Math.cos(a) * .18, Math.sin(a) * .18, .34, .07, .07, 0x8b867a, 1, [a, 0, 0]); } for (let i = 0; i < 22; i++) { const a = i * Math.PI / 11; w.box('poly', 0, Math.cos(a) * .6, Math.sin(a) * .6, .4, .06, .08, 0x121211, 1, [a, 0, 0]); }
+  const W = w.build(), wheels = []; for (const s of [-1, 1]) for (const z of [-1.55, 1.5]) { const g = new THREE.Group(); g.add(W.clone()); g.position.set(s * 1.05, .62, z); root.add(g); wheels.push(g); }
+  const turret = new THREE.Group(); turret.position.set(0, 2.14, .25); root.add(turret); const t = new Batch(); t.cyl('steel', 0, .06, 0, .42, .46, .14, K, 0, 24); t.box('hull', 0, .3, .12, .5, .42, .62, C2); t.box('steel', .3, .3, .1, .16, .3, .4, 0x4d5638); turret.add(t.build());
+  const barrel = new THREE.Group(); barrel.position.set(0, .42, -.2); turret.add(barrel); const g = new Batch(); g.box('gun', 0, 0, 0, .28, .28, .5, 0x222427); g.cyl('gun', 0, 0, -.38, .13, .13, .3, 0x2a2c2e, rx, 18); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.cyl('gun', Math.cos(a) * .075, Math.sin(a) * .075, -1.0, .022, .022, 1.15, 0x1a1b1d, rx, 8); } for (const z of [-.75, -1.5]) g.cyl('gun', 0, 0, z, .115, .115, .05, 0x3a3c3e, rx, 18);
+  for (const s of [-1, 1]) { g.box('hull', s * .64, .02, -.1, .5, .5, 1.15, C); g.box('steel', s * .3, .02, 0, .3, .1, .2, K); g.box('steel', s * .64, .02, -.69, .46, .46, .04, K); for (const u of [-.115, .115]) for (const v of [-.115, .115]) g.cyl('poly', s * .64 + u, .02 + v, -.715, .085, .085, .03, 0x060606, rx, 14); } barrel.add(g.build());
+  return { root, turret, barrel, wheels, bz: -.2 };
+}
+
+// Everything on the ground you can drive. v and b: top speed forwards and back; cool: seconds between shells or rockets; mg: seconds between bullets.
+export const RIDES = {
+  tank: { build: () => buildTank('player'), v: 8, b: 5, turn: 1.25, acc: 1.9, r: 1.95, box: 1.9, cool: 2.4, dmg: 230, blast: 5.2, shell: 95, mg: .11, mgd: 22, tt: 2.4, mz: -4.4, h: 1.9, use: 'Board tank', off: 'Leave tank', arms: 'Cannon and machine gun', armour: 'Tank armour' },
+  titan: { op: true, build: () => buildTank('titan'), hp: 4200, v: 11, b: 7, turn: 1.5, acc: 2.4, r: 2.1, box: 2.05, cool: .7, dmg: 360, blast: 7.5, shell: 120, twin: .4, mg: .06, mgd: 34, tt: 4, mz: -4.5, h: 2.1, use: 'Drive the Titan', off: 'Leave the Titan', arms: 'Twin cannons and machine gun', armour: 'Titan armour', hello: 'Titan: twin cannons that reload in under a second. Hold fire.' },
+  buggy: { op: true, build: buildBuggy, hp: 2000, v: 19, b: 9, turn: 2.1, acc: 2.2, r: 1.4, box: 1.3, cool: .4, dmg: 230, blast: 5.6, shell: 85, twin: .64, rocket: true, mg: .045, mgd: 26, tt: 6, mz: -.8, gz: -1.7, h: 2.56, use: 'Drive the attack buggy', off: 'Leave the buggy', arms: 'Rockets and rotary gun', armour: 'Buggy armour', hello: 'Attack buggy: very fast, with endless rockets. Hold fire.' },
+};
 
 export function buildTruck() {
   const b = new Batch(), c = 0x64633f, c2 = 0x4d4c31, k = 0x1d1c1a;

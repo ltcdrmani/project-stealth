@@ -71,7 +71,7 @@ export class Weather {
     ENV.wet.value = n.wet; ENV.rain.value = n.rain; ENV.wind.value = this.sand ? 1.3 : n.wind; A.mat.rock.roughness = 1 - .5 * n.wet;
     this.u.amount.value = n.rain; const g = Math.sin(ENV.time.value * .31) * .5 + .8; this.u.wind.value.set(n.wind * .95 * g, n.wind * .4); const l = night ? .34 : .5 + .5 * Math.min(1, this.fogC.g * 2.2); this.u.col.value.setRGB(l * .86 + f, l * .93 + f, l + f);
     this.drops.visible = this.rings.visible = n.rain > .01;
-    let q = null; if (cam) for (const a of w.armouries) { const d = Math.hypot(a.x - cam.position.x, a.z - cam.position.z); if (d < 30 && (!q || d < q.d)) q = { d, r: a.rect }; } if (q) this.u.room.value.set(...q.r); else this.u.room.value.set(1, 0, 1, 0);
+    let q = null; if (cam) for (const a of w.shelters) { const [x0, x1, z0, z1] = a.rect, d = Math.hypot(Math.max(x0 - cam.position.x, 0, cam.position.x - x1), Math.max(z0 - cam.position.z, 0, cam.position.z - z1)); if (d < 30 && (!q || d < q.d)) q = { d, r: a.rect }; } if (q) this.u.room.value.set(...q.r); else this.u.room.value.set(1, 0, 1, 0);
     this.inside = !!q && cam.position.x > q.r[0] && cam.position.x < q.r[1] && cam.position.z > q.r[2] && cam.position.z < q.r[3];
   }
 }
