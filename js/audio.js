@@ -50,6 +50,8 @@ export const audio = {
   },
   breath(v) { if (!ctx || muted) return; const o = this.out(null, 0, .05 * v); this.burst(o, 1500, 2100, .26, .55, 'bandpass', 1.6); this.burst(o, 1150, 620, .4, 1, 'bandpass', 1.4, .34); },
   flame() { if (!ctx || muted) return; const o = this.out(null, 0, 1.4), r = .85 + Math.random() * .3; this.burst(o, 620 * r, 300, .3, 1, 'bandpass', .7); this.burst(o, 2300 * r, 900, .22, .28, 'bandpass', .8); },
+  zap() { if (!ctx || muted) return; const o = this.out(null, 0, .55); for (let i = 0; i < 4; i++) this.burst(o, 5200 + Math.random() * 3500, 1500, .035 + Math.random() * .04, .9, 'highpass', .8, i * .035 + Math.random() * .02); this.tone(o, 190, 70, .2, .55, 'sawtooth'); this.tone(o, 2400 + Math.random() * 900, 300, .09, .3, 'square'); },
+  stomp() { if (!ctx || muted) return; const o = this.out(null, 0, 1); this.tone(o, 66, 26, .34, 1.1, 'sine'); this.burst(o, 520, 90, .26, .8); this.burst(o, 2100, 700, .07, .22, 'bandpass', 3); this.tone(this.out(null, 0, .06), 210, 330, .22, .6, 'sawtooth', .16); },
   whirr(v) { if (!ctx) return; const t = ctx.currentTime; trolley.g.setTargetAtTime(v ? .1 + v * .012 : 0, t, .08); trolley.f.setTargetAtTime(700 + v * 120, t, .1); },
   slash() { if (!ctx || muted) return; this.burst(this.out(null, 0, .35), 900, 4200, .16, 1, 'bandpass', 2.5); }, stab() { if (!ctx || muted) return; this.burst(this.out(null, 0, .7), 900, 160, .12, 1); this.tone(this.out(null, 0, .4), 120, 50, .1, 1); },
   hurt() { if (!ctx || muted) return; const o = this.out(null, 0, .5); this.tone(o, 130, 62, .17, .8, 'sawtooth'); this.burst(o, 700, 200, .14, .8); }, hit() { this.click(3200, .22); }, dry() { this.click(2600, .3); },

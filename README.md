@@ -47,10 +47,13 @@ The round map in the top right corner turns with you and has a compass ring. The
 
 - Ziplines join rooftops in every mission. Climb a ladder, stand at the cable and press E. You can look and shoot on the way.
 - Every mission has a tunnel with obstacles to jump and an adrenaline pack in the middle.
-- Every mission has four powerful vehicles (a star on the map), one of them in an abandoned hangar. Hold fire to use their main weapon:
+- Every mission has seven powerful vehicles (a star on the map), one of them in an abandoned hangar. Hold fire to use their main weapon:
 
 | Vehicle | Weapon |
 | --- | --- |
+| Colossus | A walking mech: rockets, two rotary guns, and feet that crush men |
+| Tempest | A fast hover tank whose lightning jumps from enemy to enemy, even behind walls |
+| Doomsday | One giant missile that clears a whole camp |
 | Titan | Twin cannons that reload in under a second |
 | Attack buggy | Very fast, endless rockets and a rotary gun |
 | Storm | Ten rockets at a time that fly over walls |

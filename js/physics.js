@@ -58,7 +58,7 @@ export class Physics {
   inflate(r) { // blocked cells for a body of radius r
     const W = this.W = Math.ceil(this.hx * 2), H = this.H = Math.ceil(this.hz * 2), g = new Uint8Array(W * H);
     for (const b of this.boxes) {
-      if (b.y0 > 1.5 || b.y1 < .45 || (r > 1 && (b.crush || (b.mobile && b.mobile.alive !== false)))) continue;
+      if (b.y0 > 1.5 || b.y1 < .45 || (r > 1 && (b.crush || (b.mobile && b.mobile.alive !== false && !b.mobile.idle)))) continue; // idle: parked, so vehicles go round it
       const i0 = Math.max(0, Math.ceil(b.x0 - r + this.hx - .5)), i1 = Math.min(W - 1, Math.floor(b.x1 + r + this.hx - .5));
       const j0 = Math.max(0, Math.ceil(b.z0 - r + this.hz - .5)), j1 = Math.min(H - 1, Math.floor(b.z1 + r + this.hz - .5));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j * W + i] = 1;
