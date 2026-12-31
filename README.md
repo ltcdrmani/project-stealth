@@ -1,6 +1,6 @@
 # Project Stealth
 
-A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, five powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
+A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, eleven powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
 
 **Play it: https://ltcdrmani.github.io/project-stealth/** (best on a computer with a mouse or trackpad, in Chrome)
 
