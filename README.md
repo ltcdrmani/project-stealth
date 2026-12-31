@@ -1,6 +1,6 @@
 # Project Stealth
 
-A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, eleven powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
+A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, fifteen powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
 
 **Play it: https://ltcdrmani.github.io/project-stealth/** (best on a computer with a mouse or trackpad, in Chrome)
 
@@ -48,10 +48,14 @@ The round map in the top right corner turns with you and has a compass ring. The
 
 - Ziplines join rooftops in every mission. Climb a ladder, stand at the cable and press E. You can look and shoot on the way.
 - Every mission has a tunnel with obstacles to jump and an adrenaline pack in the middle.
-- Every mission has all eleven powerful vehicles (a star on the map), one of them in an abandoned hangar. Click once to fire, and you become the shot; with "Fly your shots" off, hold fire to shoot normally. What they fire:
+- Every mission has all fifteen powerful vehicles (a star on the map), one of them in an abandoned hangar. Click once to fire, and you become the shot; with "Fly your shots" off, hold fire to shoot normally. What they fire:
 
 | Vehicle | Weapon |
 | --- | --- |
+| Saucer | A flying saucer. Three discs that bounce off walls and look for enemies, and a beam that lifts whoever you fly over |
+| Quake | A drill tank. Three waves run through the ground, under walls; the drill grinds through tanks |
+| Glacier | Freezing breath: enemies turn to ice and break into pieces |
+| Meteor | Nine burning rocks fall from the sky where you aim |
 | Helios | A satellite beam that falls where you aim and follows it |
 | Hornet | Eight drones that fly over walls and hunt enemies by themselves |
 | Vortex | A black hole that pulls everyone in, then bursts |
@@ -64,9 +68,13 @@ The round map in the top right corner turns with you and has a compass ring. The
 | Juggernaut | Flamethrower, and a plough that rams tanks |
 | Thunder | A beam that goes through men and tanks in a line |
 
+### Flying the Saucer
+
+It takes off by itself and climbs over whatever is in its way. Space goes up, Shift goes down, and the arrow keys or W A S D fly it. Press E to get out: you are set down on the ground and the saucer lands near you.
+
 ### Fly your shots
 
-Fire from any powerful vehicle and the view jumps to the shell, rocket, drone, beam or black hole you fired. You steer it until it hits something, for up to 20 seconds.
+Fire from any powerful vehicle and the view jumps to the shell, rocket, drone, beam, black hole, drill, comet, meteor or disc you fired. You steer it until it hits something, for up to 20 seconds.
 
 | Control | What it does |
 | --- | --- |
@@ -76,7 +84,16 @@ Fire from any powerful vehicle and the view jumps to the shell, rocket, drone, b
 | Space | Faster |
 | E | Go back to the vehicle and let the shot fly on |
 
-Storm's other nine rockets fly round you in formation. Juggernaut's fireball, Tempest's lightning and Helios's beam hurt enemies as you pass. Thunder's beam goes through men, tanks and crates. Your vehicle stands still while you fly.
+Each flight also gives you four powers. They recharge while you fly.
+
+| Key | Power |
+| --- | --- |
+| 1 | Slow time: enemies almost stop for four seconds, and you have time to steer |
+| 2 | Ghost: fly through walls, and through men and tanks, which hurts them |
+| 3 | Swarm: eight drones leave your shot, each after its own enemy |
+| 4, or right-click | Shockwave: everyone within 14 metres goes down, and you fly on |
+
+Storm's other nine rockets fly round you in formation. Juggernaut's fireball, Tempest's lightning and Helios's beam hurt enemies as you pass. Quake's drill runs under the ground and under walls. Glacier's comet freezes everyone it passes. The meteor starts high in the sky, and nine more fall where it lands. The Saucer's disc bounces off walls. Thunder's beam goes through men, tanks and crates. Your vehicle stands still while you fly.
 
 - Barbed wire hurts. Tanks drive straight over barriers, logs and wire.
 
@@ -102,6 +119,8 @@ Infinite health is on by default. Switch it off in the main menu or the pause me
 - `js/world.js`: buildings, scenery and lighting presets
 - `js/weather.js`: rain, storms and lightning
 - `js/pilot.js`: flying your own shots (`SHOTS`)
+- `js/abilities.js`: the powers you have while flying a shot (`POWERS`)
+- `js/vehicles2.js`, `js/powers.js`: the Saucer, Quake, Glacier and Meteor, and what their weapons do
 - `js/flight.js`: the helicopter
 - `js/look.js`: weathering, fog, clouds and mountains
 

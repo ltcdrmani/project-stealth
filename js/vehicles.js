@@ -1,14 +1,17 @@
 // Procedural vehicles. All point along -Z.
 import * as THREE from 'three';
 import { A, Batch, boxGeo } from './assets.js';
+import { buildQuake, buildGlacier, buildMeteor, buildSaucer } from './vehicles2.js';
 
 const V = (x, y) => new THREE.Vector2(x, y);
 // Extrudes a side profile (list of [z,y]) across the vehicle's width.
-function profile(pts, width, bevel = .03) {
+export function profile(pts, width, bevel = .03) {
   const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => V(p[0], p[1]))), { depth: width - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 10 });
   g.translate(0, 0, -(width / 2 - bevel)); g.rotateY(-Math.PI / 2); return g; // x->z, z->-x
 }
 const wheelRot = [0, 0, Math.PI / 2];
+// A windscreen lying on the slope between two points [z, y] of the hull's side profile. k: how much of the slope it covers.
+export function screen(b, w, [z0, y0], [z1, y1], k = .8, col = 0x0e161c) { const L = Math.hypot(z1 - z0, y1 - y0); b.add('glass', boxGeo(w, .04, L * k), [0, (y0 + y1) / 2 + (z1 - z0) / L * .095, (z0 + z1) / 2 - (y1 - y0) / L * .095], col, [-Math.atan2(y1 - y0, z1 - z0), 0, 0]); }
 
 export function buildTank(kind = 'enemy') {
   const titan = kind === 'titan', pal = titan ? [0x34393c, 0x23272a, 0x454b4f] : kind === 'player' ? [0x6f6a48, 0x565538, 0x7d7654] : [0x8a7450, 0x6e5a3c, 0x9a835c], dark = 0x25231f;
@@ -79,7 +82,7 @@ export function buildBuggy() {
 }
 
 // Road wheels as separate meshes, so that they turn. at: list of [x, z].
-function wheels(root, R, w, at, hub = 0xc9a03a) {
+export function wheels(root, R, w, at, hub = 0xc9a03a) {
   const b = new Batch(), n = Math.round(R * 34); b.add('poly', new THREE.TorusGeometry(R * .69, R * .31, 12, 30), [0, 0, 0], 0x1b1a19, [0, Math.PI / 2, 0], [1, 1, w / (R * .62)]); b.cyl('steel', 0, 0, 0, R * .5, R * .5, w * .75, 0x4c4a44, wheelRot, 20); b.cyl('steel', 0, 0, 0, R * .17, R * .17, w * 1.06, hub, wheelRot, 12);
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; b.box('steel', 0, Math.cos(a) * R * .3, Math.sin(a) * R * .3, w * .85, R * .11, R * .11, 0x8b867a, 1, [a, 0, 0]); } for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n; b.box('poly', 0, Math.cos(a) * R * .97, Math.sin(a) * R * .97, w * .98, R * .1, R * .12, 0x121211, 1, [a, 0, 0]); }
   const W = b.build(); return at.map(([x, z]) => { const g = new THREE.Group(); g.add(W.clone()); g.position.set(x, R, z); root.add(g); return g; });
@@ -155,7 +158,7 @@ export function buildColossus() {
 // A tank that floats. Its coil throws lightning that jumps from man to man.
 export function buildTempest() {
   const root = new THREE.Group(), b = new Batch(), C = 0x3d4a63, C2 = 0x232a38, K = 0x12151b, G = 0x7ab8ff;
-  b.add('hull', profile([[-3.1, .62], [-3.2, .75], [-1.9, 1.22], [-.8, 1.38], [2.2, 1.38], [2.75, 1.0], [2.6, .5], [-2.6, .45]], 1.9, .08), [0, 0, 0], C); b.add('glass', boxGeo(1.2, .04, .5), [0, 1.24, -1.75], 0x0e161c, [.3, 0, 0]);
+  b.add('hull', profile([[-3.1, .62], [-3.2, .75], [-1.9, 1.22], [-.8, 1.38], [2.2, 1.38], [2.75, 1.0], [2.6, .5], [-2.6, .45]], 1.9, .08), [0, 0, 0], C); screen(b, 1.2, [-3.2, .75], [-1.9, 1.22], .45);
   for (const s of [-1, 1]) {
     b.box('hull', s * 1.25, .82, 0, .7, .3, 4.6, C2, 1, [0, 0, s * -.16]); b.box('glow', s * 1.6, .84, 0, .03, .06, 4.1, G); b.box('glow', s * .55, .82, -3.02, .5, .07, .03, 0xe8f6ff); b.box('glow', s * .6, .95, 2.72, .4, .08, .03, 0xd8241a);
     for (const z of [-1.7, 1.6]) { b.cyl('steel', s * 1.2, .5, z, .62, .78, .3, K, 0, 30); b.cyl('glow', s * 1.2, .34, z, .55, .55, .04, G, 0, 30); b.cyl('steel', s * 1.2, .98, z, .42, .5, .16, 0x4d5a72, 0, 26); for (let i = 0; i < 4; i++) b.box('poly', s * 1.2, 1.07, z - .24 + i * .16, .7, .03, .06, K); }
@@ -169,7 +172,7 @@ export function buildTempest() {
 // An eight-wheeled carrier with one enormous missile.
 export function buildDoomsday() {
   const root = new THREE.Group(), b = new Batch(), C = 0x6b6452, C2 = 0x45402f, K = 0x191a19;
-  b.box('steel', 0, 1.0, .2, 1.2, .34, 7.2, C2); b.add('paint', profile([[-3.9, .85], [-4.0, 1.2], [-3.75, 1.9], [-3.35, 2.15], [-2.3, 2.15], [-2.15, .85]], 2.5, .06), [0, 0, 0], C); b.add('glass', boxGeo(2.1, .04, .5), [0, 1.98, -3.6], 0x0e161c, [.62, 0, 0]); b.box('paint', 0, 1.36, .9, 2.6, .18, 5.6, C); b.box('paint', 0, 1.6, -1.72, 2.4, .5, .6, C2);
+  b.box('steel', 0, 1.0, .2, 1.2, .34, 7.2, C2); b.add('paint', profile([[-3.9, .85], [-4.0, 1.2], [-3.75, 1.9], [-3.35, 2.15], [-2.3, 2.15], [-2.15, .85]], 2.5, .06), [0, 0, 0], C); screen(b, 2.1, [-4, 1.2], [-3.75, 1.9], .8); b.box('paint', 0, 1.36, .9, 2.6, .18, 5.6, C); b.box('paint', 0, 1.6, -1.72, 2.4, .5, .6, C2);
   for (const s of [-1, 1]) { b.box('glass', s * 1.26, 1.75, -2.9, .02, .42, .7, 0x0e161c); for (let i = 0; i < 7; i++) b.box('paint', s * 1.31, 1.3, -1.5 + i * .8, .05, .3, .74, i % 2 ? 0x1c1b18 : 0xd0a02a); b.box('glow', s * .9, 1.12, -4.0, .3, .18, .03, 0xfff2d0); b.box('glow', s * .95, 1.3, 3.72, .3, .1, .03, 0xd8241a); b.box('steel', s * 1.15, .75, 3.4, .28, .7, .28, K); b.cyl('glow', s * 1.05, 2.25, -2.6, .1, .1, .16, 0xff5a1c, 0, 16); }
   b.box('steel', 0, .75, -4.05, 2.5, .34, .18, K); root.add(b.build()); const W = wheels(root, .66, .5, both(-3.0, -1.5, 1.2, 2.65).map(([s, z]) => [s * 1.1, z]), 0x6d6a5c);
   const turret = new THREE.Group(); turret.position.set(0, 1.46, 1.2); root.add(turret); const t = new Batch(); t.cyl('steel', 0, .1, 0, 1.0, 1.1, .2, K, 0, 30); for (const s of [-1, 1]) { t.box('paint', s * .85, .55, .9, .16, 1.0, .9, C2); t.cyl('steel', s * .5, .5, -.7, .09, .09, 1.5, 0x9a958a, [-.5, 0, 0], 12); } t.box('steel', -1.25, .55, -.6, .2, .26, .55, K); t.cyl('gun', -1.25, .6, -1.25, .035, .035, 1.0, 0x1a1b1d, RX, 10); turret.add(t.build());
@@ -181,7 +184,7 @@ export function buildDoomsday() {
 // A command truck with a big dish. It calls down a beam from a satellite.
 export function buildHelios() {
   const root = new THREE.Group(), b = new Batch(), C = 0xb9bcb4, C2 = 0x5a605f, K = 0x17191b, G = 0xff4a2a;
-  b.add('hull', profile([[-3.3, .8], [-3.4, 1.1], [-3.0, 1.95], [-2.6, 2.2], [-1.3, 2.2], [-1.1, 1.75], [2.9, 1.75], [3.1, 1.4], [3.05, .72], [-2.9, .66]], 2.0, .07), [0, 0, 0], C); b.box('steel', 0, .64, 0, 1.4, .2, 5.6, K); b.add('glass', boxGeo(1.7, .04, .72), [0, 2.0, -3.02], 0x0e161c, [1.05, 0, 0]);
+  b.add('hull', profile([[-3.3, .8], [-3.4, 1.1], [-3.0, 1.95], [-2.6, 2.2], [-1.3, 2.2], [-1.1, 1.75], [2.9, 1.75], [3.1, 1.4], [3.05, .72], [-2.9, .66]], 2.0, .07), [0, 0, 0], C); b.box('steel', 0, .64, 0, 1.4, .2, 5.6, K); screen(b, 1.7, [-3.4, 1.1], [-3, 1.95], .72);
   for (const s of [-1, 1]) { b.box('glass', s * 1.01, 1.82, -2.05, .02, .4, .8, 0x0e161c); b.box('hull', s * 1.08, 1.32, .9, .2, .62, 3.6, C2); for (let i = 0; i < 4; i++) b.box('steel', s * 1.19, 1.34, -.4 + i * .85, .03, .4, .6, i % 2 ? K : 0x8d918b); b.box('glow', s * 1.2, 1.7, .9, .02, .05, 3.4, G); b.box('glow', s * .68, 1.14, -3.42, .4, .12, .03, 0xfff2d0); b.box('glow', s * .7, 1.2, 3.1, .36, .1, .03, 0xd8241a); b.cyl('steel', s * .85, 2.75, 2.7, .012, .025, 2.0, 0x222222, 0, 6); b.cyl('glow', s * .85, 3.78, 2.7, .035, .035, .07, G, 0, 8); }
   b.box('hull', 0, 1.95, 2.45, 1.5, .4, .7, C2); root.add(b.build()); const W = wheels(root, .62, .44, both(-2.1, .7, 2.2).map(([s, z]) => [s * 1.08, z]), 0x8d918b);
   const turret = new THREE.Group(); turret.position.set(0, 1.76, .75); root.add(turret); const t = new Batch(); t.cyl('steel', 0, .1, 0, .7, .82, .2, K, 0, 30); t.cyl('steel', 0, .5, 0, .26, .4, .7, C2, 0, 24); for (const s of [-1, 1]) t.box('hull', s * .4, .85, 0, .14, .8, .5, C2); turret.add(t.build());
@@ -193,7 +196,7 @@ export function buildHelios() {
 // A carrier full of hunting drones.
 export function buildHornet() {
   const root = new THREE.Group(), b = new Batch(), C = 0x2c2f33, C2 = 0x1c1e21, K = 0x111214, Y = 0xe0a81e;
-  b.add('hull', profile([[-3.4, .82], [-3.55, 1.0], [-2.7, 1.9], [-1.9, 2.12], [-1.25, 2.12], [-1.05, 1.5], [3.2, 1.5], [3.35, 1.2], [3.2, .72], [-3.0, .66]], 2.1, .08), [0, 0, 0], C); b.add('glass', boxGeo(1.75, .04, .95), [0, 1.62, -2.98], 0x1a1206, [.83, 0, 0]); b.box('steel', 0, .64, 0, 1.4, .2, 6.0, K);
+  b.add('hull', profile([[-3.4, .82], [-3.55, 1.0], [-2.7, 1.9], [-1.9, 2.12], [-1.25, 2.12], [-1.05, 1.5], [3.2, 1.5], [3.35, 1.2], [3.2, .72], [-3.0, .66]], 2.1, .08), [0, 0, 0], C); screen(b, 1.75, [-3.55, 1], [-2.7, 1.9], .72, 0x1a1206); b.box('steel', 0, .64, 0, 1.4, .2, 6.0, K);
   for (const s of [-1, 1]) { b.box('hull', s * 1.1, 1.36, .2, .2, .34, 5.6, C2); for (let i = 0; i < 5; i++) b.box('paint', s * 1.21, 1.36, -1.6 + i * .95, .02, .2, .42, i % 2 ? K : Y, 1, [.6, 0, 0]); b.box('glow', s * .62, 1.02, -3.56, .56, .06, .03, 0xffc53a); b.box('glow', s * .7, 1.2, 3.34, .42, .08, .03, 0xd8241a); }
   root.add(b.build()); const W = wheels(root, .58, .42, both(-2.4, -1.05, 1.15, 2.5).map(([s, z]) => [s * 1.08, z]), Y);
   const turret = new THREE.Group(); turret.position.set(0, 1.52, 1.0); root.add(turret); const t = new Batch(); t.cyl('steel', 0, .08, 0, .95, 1.0, .16, K, 0, 30); for (const s of [-1, 1]) t.box('hull', s * 1.16, .62, .1, .12, 1.0, 1.0, C2); t.box('steel', -1.3, .72, -.35, .2, .24, .55, K); t.cyl('gun', -1.3, .76, -1.0, .035, .035, 1.0, 0x1a1b1d, RX, 10); turret.add(t.build());
@@ -209,7 +212,7 @@ export function buildDrone() {
 // A crawler that carries a captured black hole and throws small ones.
 export function buildVortex() {
   const root = new THREE.Group(), b = new Batch(), C = 0x4a3f5c, C2 = 0x292334, K = 0x121015, G = 0xb06aff;
-  b.add('hull', profile([[-3.0, .8], [-3.05, 1.0], [-2.0, 1.5], [-1.2, 1.62], [2.5, 1.62], [2.95, 1.25], [2.8, .62], [-2.6, .55]], 1.9, .08), [0, 0, 0], C); b.add('glass', boxGeo(1.2, .04, .5), [0, 1.42, -1.95], 0x0e161c, [.45, 0, 0]);
+  b.add('hull', profile([[-3.0, .8], [-3.05, 1.0], [-2.0, 1.5], [-1.2, 1.62], [2.5, 1.62], [2.95, 1.25], [2.8, .62], [-2.6, .55]], 1.9, .08), [0, 0, 0], C); screen(b, 1.2, [-3.05, 1], [-2, 1.5], .5);
   const L = 2.3, R = .5, cy = .53, per = 4 * L + 2 * Math.PI * R, n = 60, shoe = new THREE.BoxGeometry(.56, .08, per / n * .82);
   for (const s of [-1, 1]) {
     for (let i = 0; i < n; i++) { let d = i / n * per, z, y, a; if (d < 2 * L) { z = -L + d; y = cy + R; a = 0; } else if (d < 2 * L + Math.PI * R) { a = (d - 2 * L) / R; z = L + Math.sin(a) * R; y = cy + Math.cos(a) * R; } else if (d < 4 * L + Math.PI * R) { z = L - (d - 2 * L - Math.PI * R); y = cy - R; a = Math.PI; } else { a = Math.PI + (d - 4 * L - Math.PI * R) / R; z = -L + Math.sin(a) * R; y = cy + Math.cos(a) * R; } b.add('steel', shoe, [s * 1.32, y, z], i % 2 ? 0x2b2830 : 0x37333d, [a, 0, 0]); }
@@ -236,6 +239,10 @@ export const RIDES = {
   helios: { op: true, mode: 'sky', build: buildHelios, hp: 5500, v: 17, b: 9, turn: 1.9, acc: 2, r: 1.85, box: 1.7, cool: 0, reach: 130, tt: 5, h: 2.8, dist: 11, up: 5.4, use: 'Drive the Helios', off: 'Leave the Helios', arms: 'Satellite beam', armour: 'Helios armour', hello: 'Helios: hold fire and a beam falls from the sky. Drag it over your enemies.' },
   hornet: { op: true, mode: 'hive', build: buildHornet, hp: 5000, v: 18, b: 9, turn: 1.8, acc: 2, r: 1.9, box: 1.75, n: 8, cool: 2.4, dmg: 900, blast: 5.5, reach: 160, mg: .06, mgd: 30, mgAt: [-1.3, .76, -1.6], tt: 4, h: 2.4, dist: 10.5, up: 4.6, use: 'Drive the Hornet', off: 'Leave the Hornet', arms: 'Eight hunting drones and machine gun', armour: 'Hornet armour', hello: 'Hornet: its drones hunt enemies by themselves. Hold fire.' },
   vortex: { op: true, mode: 'pit', build: buildVortex, hp: 7000, v: 14, b: 8, turn: 1.8, acc: 2, r: 1.85, box: 1.75, cool: 3.4, mz: -1.9, tt: 4.5, h: 2.5, dist: 10.5, up: 4.6, use: 'Drive the Vortex', off: 'Leave the Vortex', arms: 'Black hole cannon', armour: 'Vortex armour', hello: 'Vortex: a black hole pulls everyone in, then bursts. Aim and fire.' },
+  quake: { op: true, mode: 'quake', build: buildQuake, hp: 8000, v: 14, b: 8, turn: 1.8, acc: 2, r: 2.05, box: 1.95, cool: 1.1, reach: 85, ram: 1100, tt: 4, mz: -2, h: 2.4, dist: 11, up: 4.9, use: 'Drive the Quake', off: 'Leave the Quake', arms: 'Ground waves and drill', armour: 'Quake armour', hello: 'Quake: it splits the ground, and walls do not help. Drill through tanks. Hold fire.' },
+  glacier: { op: true, mode: 'frost', build: buildGlacier, hp: 5500, v: 17, b: 9, turn: 1.9, acc: 2, r: 1.85, box: 1.7, cool: .8, reach: 26, tt: 5, mz: -1.9, h: 2.8, dist: 10.5, up: 4.9, use: 'Drive the Glacier', off: 'Leave the Glacier', arms: 'Freezing breath', armour: 'Glacier armour', hello: 'Glacier: freeze them and they break into pieces. Hold fire.' },
+  meteor: { op: true, mode: 'meteor', build: buildMeteor, hp: 6500, v: 15, b: 8, turn: 1.7, acc: 1.9, r: 1.95, box: 1.8, n: 9, cool: 2, reach: 120, tt: 4, h: 2.7, dist: 11, up: 5.2, use: 'Drive the Meteor', off: 'Leave the Meteor', arms: 'Meteor rain', armour: 'Meteor armour', hello: 'Meteor: burning rocks fall where you aim. Hold fire.' },
+  saucer: { op: true, sky: true, mode: 'disc', build: buildSaucer, hp: 6000, v: 24, b: 13, turn: 2.2, acc: 1.9, r: 2.3, box: 2.2, n: 3, cool: 1, dmg: 700, tt: 7, mz: -1, h: 1.4, eye: 1.9, dist: 12, up: 4.6, use: 'Fly the Saucer', off: 'Leave the Saucer', arms: 'Bouncing discs and lifting beam', armour: 'Saucer armour', hello: 'Saucer: bouncing discs that look for enemies. Hold fire.', tip: 'Space: up. Shift: down. Fly over enemies to beam them up.' },
 };
 
 export function buildTruck() {

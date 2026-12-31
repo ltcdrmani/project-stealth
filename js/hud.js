@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { WEAPONS } from './weapons.js';
 import { ROCKETS } from './flight.js';
 import { MiniMap } from './map.js';
+import { POWERS } from './abilities.js';
 const $ = id => document.getElementById(id), v = new THREE.Vector3(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export class Hud {
   constructor() { this.cx = $('compass').firstElementChild.getContext('2d'); this.dirs = []; this.hitT = 0; this.toastT = 0; this.map = new MiniMap($('map').firstElementChild, $('way')); }
@@ -26,6 +27,7 @@ export class Hud {
     this.hitT -= dt; $('hitm').style.opacity = this.hitT > 0 ? 1 : 0; $('hitm').style.transform = P.scope ? `translate(${W / 2}px,${H / 2}px)` : `translate(${this.rx}px,${this.ry}px)`;
     const m = G.mark, el = $('marker'); if (m && G.state === 'play') { v.set(m.x, m.y, m.z).project(cam); let x = (v.x * .5 + .5) * W, y = (-v.y * .5 + .5) * H; if (v.z > 1) { x = v.x > 0 ? 40 : W - 40; y = H * .5; } x = Math.max(34, Math.min(W - 34, x)); y = Math.max(Math.abs(x - W / 2) < 60 ? 128 : 96, Math.min(H * .74, y)); el.style.display = ''; el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; el.lastElementChild.textContent = Math.round(Math.hypot(m.x - (G.ride?.p || P).x, m.z - (G.ride?.p || P).z)) + ' m'; } else el.style.display = 'none';
     const at = G.ride?.p || P, op = !!tk?.K?.op; if (op !== this.op) $('flyHud').hidden = !(this.op = op); const boss = G.enemies.find(e => e.type === 'boss' && e.alive); $('boss').hidden = !boss; if (boss) $('boss').querySelector('i').style.transform = `scaleX(${boss.hp / boss.max})`;
+    const fl = !!Q?.s; if (fl !== this.fl) { $('powers').hidden = !(this.fl = fl); $('hud').classList.toggle('inflight', fl); } if (fl) Q.powers.forEach((q, i) => { const p = POWERS[i], no = i === 1 && Q.s.dig, k = q.on > 0 ? 'on' : no || q.cool > 0 ? 'off' : '', b = $('powers').children[i], f = q.on > 0 ? q.on / p.t : q.cool > 0 ? 1 - q.cool / p.cool : 1; if (b.className !== k) b.className = k; b.lastElementChild.style.transform = `scaleX(${no ? 0 : f})`; }); const tint = fl ? Q.powers[0].on > 0 ? 'slow' : Q.powers[1].on > 0 ? 'ghost' : '' : ''; if (tint !== this.tint) $('tint').className = this.tint = tint;
     const c = this.cx, yaw = G.cam.yaw, X = a => 320 - wrap(a - yaw) * 230; c.clearRect(0, 0, 640, 56); c.fillStyle = '#f4ecdc'; c.font = '600 26px "Saira Condensed",sans-serif'; c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = 5;
     for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, x = X(a); if (Math.abs(x - 320) > 310 || Math.abs(wrap(a - yaw)) > 1.5) continue; c.globalAlpha = 1 - Math.abs(x - 320) / 330; if (i % 6 === 0) c.fillText('NWSE'[i / 6], x, 26); else c.fillRect(x - 1, 14, 2, i % 3 ? 7 : 12); }
     const dot = (o, col, s) => { const a = wrap(Math.atan2(-(o.x - at.x), -(o.z - at.z)) - yaw), x = 320 - Math.max(-1.33, Math.min(1.33, a)) * 230; c.globalAlpha = 1; c.fillStyle = col; c.beginPath(); c.moveTo(x, 34); c.lineTo(x + s, 50); c.lineTo(x - s, 50); c.fill(); };
