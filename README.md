@@ -28,6 +28,7 @@ Then open http://localhost:3000.
 | Space | Jump over barriers, logs and wire; let go of a zipline |
 | Q, or 1 to 7 | Change weapon |
 | T | Aimbot on or off: while you fire or zoom, it locks onto the nearest enemy in sight |
+| B | Fly your shots on or off (see below) |
 | G | Throw a grenade (in the helicopter: fire a rocket) |
 | E | Board or leave a vehicle, ride a zipline, climb down |
 | Helicopter | Fly with the move keys, Space goes up, Shift or C goes down, E lands on a helipad (also on rooftops) or open ground |
@@ -47,7 +48,7 @@ The round map in the top right corner turns with you and has a compass ring. The
 
 - Ziplines join rooftops in every mission. Climb a ladder, stand at the cable and press E. You can look and shoot on the way.
 - Every mission has a tunnel with obstacles to jump and an adrenaline pack in the middle.
-- Every mission has all eleven powerful vehicles (a star on the map), one of them in an abandoned hangar. Hold fire to use their main weapon:
+- Every mission has all eleven powerful vehicles (a star on the map), one of them in an abandoned hangar. Click once to fire, and you become the shot; with "Fly your shots" off, hold fire to shoot normally. What they fire:
 
 | Vehicle | Weapon |
 | --- | --- |
@@ -62,6 +63,20 @@ The round map in the top right corner turns with you and has a compass ring. The
 | Storm | Ten rockets at a time that fly over walls |
 | Juggernaut | Flamethrower, and a plough that rams tanks |
 | Thunder | A beam that goes through men and tanks in a line |
+
+### Fly your shots
+
+Fire from any powerful vehicle and the view jumps to the shell, rocket, drone, beam or black hole you fired. You steer it until it hits something, for up to 20 seconds.
+
+| Control | What it does |
+| --- | --- |
+| Mouse, or arrow keys, or W A S D | Steer |
+| Click, or F | Blow it up now |
+| Shift | Slower |
+| Space | Faster |
+| E | Go back to the vehicle and let the shot fly on |
+
+Storm's other nine rockets fly round you in formation. Juggernaut's fireball, Tempest's lightning and Helios's beam hurt enemies as you pass. Thunder's beam goes through men, tanks and crates. Your vehicle stands still while you fly.
 
 - Barbed wire hurts. Tanks drive straight over barriers, logs and wire.
 
@@ -86,6 +101,7 @@ Infinite health is on by default. Switch it off in the main menu or the pause me
 - `js/actors.js`: enemy types and behaviour
 - `js/world.js`: buildings, scenery and lighting presets
 - `js/weather.js`: rain, storms and lightning
+- `js/pilot.js`: flying your own shots (`SHOTS`)
 - `js/flight.js`: the helicopter
 - `js/look.js`: weathering, fog, clouds and mountains
 

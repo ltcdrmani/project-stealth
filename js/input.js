@@ -2,7 +2,7 @@
 export const held = {}; const taps = [];
 export const tap = a => taps.push(a), drain = () => taps.splice(0);
 const HOLD = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'sideL', ArrowRight: 'right', KeyD: 'sideR', Space: 'rise', ShiftLeft: 'sink', ShiftRight: 'sink', KeyC: 'sink', KeyF: 'fire', Enter: 'fire', ControlLeft: 'fire', ControlRight: 'fire' };
-const TAP = { Space: 'jump', KeyR: 'reload', KeyQ: 'next', KeyE: 'use', KeyZ: 'scope', KeyV: 'voice', KeyM: 'mute', KeyT: 'aimbot', KeyP: 'pause', Escape: 'pause', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', KeyG: 'grenade' };
+const TAP = { Space: 'jump', KeyR: 'reload', KeyQ: 'next', KeyE: 'use', KeyZ: 'scope', KeyV: 'voice', KeyM: 'mute', KeyT: 'aimbot', KeyB: 'fly', KeyP: 'pause', Escape: 'pause', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', KeyG: 'grenade' };
 // Mouse or trackpad aim. Captured: movement turns the view. Not captured (some pages forbid it): the crosshair follows the cursor and the view turns near the edges.
 export const mouse = { on: false, locked: false, dx: 0, dy: 0, x: 0, y: 0, idle: 0, edge: false, turnX: 0, turnY: 0 };
 let view = null, kind = 'mouse', mine = false, lost = () => {};
@@ -19,6 +19,10 @@ export function look(dt, zoom, scoped) {
   mouse.idle += dt; const k = .0024 * zoom, o = { x: 0, y: 0 }; if (mouse.locked || scoped) { o.x = -mouse.dx * k; o.y = -mouse.dy * k; }
   if (!mouse.locked && mouse.edge) { const f = (v, d, m) => Math.abs(v) < d ? 0 : Math.sign(v) * Math.pow((Math.abs(v) - d) / (1 - d), 1.5) * m * zoom; o.x -= f(mouse.x, .35, 2.7) * dt; o.y += f(mouse.y, .45, 1.2) * dt; }
   mouse.dx = mouse.dy = 0; return o;
+}
+// Steering a shot: the mouse turns it directly. Where the mouse cannot be captured, the edge of the screen keeps it turning.
+export function steer(dt) {
+  mouse.idle += dt; const o = { x: -mouse.dx * .0024, y: -mouse.dy * .0024 }; mouse.dx = mouse.dy = 0; if (!mouse.locked && mouse.on && kind === 'mouse') { const f = v => Math.abs(v) < .8 ? 0 : Math.sign(v) * (Math.min(1, Math.abs(v)) - .8) * 11; o.x -= f(mouse.x) * dt; o.y += f(mouse.y) * .7 * dt; } return o;
 }
 export function initInput(playing, canvas, onLost) {
   initMouse(playing, canvas, onLost);
