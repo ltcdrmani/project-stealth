@@ -1,6 +1,6 @@
 # Project Stealth
 
-A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, fifteen powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
+A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, sixteen powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
 
 **Play it: https://ltcdrmani.github.io/project-stealth/** (best on a computer with a mouse or trackpad, in Chrome)
 
@@ -48,10 +48,11 @@ The round map in the top right corner turns with you and has a compass ring. The
 
 - Ziplines join rooftops in every mission. Climb a ladder, stand at the cable and press E. You can look and shoot on the way.
 - Every mission has a tunnel with obstacles to jump and an adrenaline pack in the middle.
-- Every mission has all fifteen powerful vehicles (a star on the map), one of them in an abandoned hangar. Click once to fire, and you become the shot; with "Fly your shots" off, hold fire to shoot normally. What they fire:
+- Every mission has all sixteen powerful vehicles (a star on the map), one of them in an abandoned hangar. Click once to fire, and you become the shot; with "Fly your shots" off, hold fire to shoot normally. What they fire:
 
 | Vehicle | Weapon |
 | --- | --- |
+| Oblivion | A railgun in orbit. You steer its beam, then a black hole swallows the whole map and bursts: the mission is won (see below) |
 | Saucer | A flying saucer. Three discs that bounce off walls and look for enemies, and a beam that lifts whoever you fly over |
 | Quake | A drill tank. Three waves run through the ground, under walls; the drill grinds through tanks |
 | Glacier | Freezing breath: enemies turn to ice and break into pieces |
@@ -67,6 +68,14 @@ The round map in the top right corner turns with you and has a compass ring. The
 | Storm | Ten rockets at a time that fly over walls |
 | Juggernaut | Flamethrower, and a plough that rams tanks |
 | Thunder | A beam that goes through men and tanks in a line |
+
+### The Oblivion
+
+1. Fire. You are the bolt falling from orbit: steer where it lands. With "Fly your shots" off it lands where you aim.
+2. The beam stays on for up to 8 seconds. Move it with the mouse or the arrow keys (from the vehicle, by aiming). Whatever it touches is torn up: walls, trees, vehicles, men.
+3. Click to open the hole. It swallows everything that is left, buildings and all, and bursts. The mission is won.
+
+You and the vehicle you fired from are safe, wherever the beam goes. So are hostages and the rescue helicopter.
 
 ### Flying the Saucer
 
@@ -121,6 +130,7 @@ Infinite health is on by default. Switch it off in the main menu or the pause me
 - `js/pilot.js`: flying your own shots (`SHOTS`)
 - `js/abilities.js`: the powers you have while flying a shot (`POWERS`)
 - `js/vehicles2.js`, `js/powers.js`: the Saucer, Quake, Glacier and Meteor, and what their weapons do
+- `js/oblivion.js`: the Oblivion, its beam and the hole that swallows the map
 - `js/flight.js`: the helicopter
 - `js/look.js`: weathering, fog, clouds and mountains
 

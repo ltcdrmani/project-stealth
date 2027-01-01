@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { A, Batch, boxGeo } from './assets.js';
 import { buildQuake, buildGlacier, buildMeteor, buildSaucer } from './vehicles2.js';
+import { buildOblivion } from './oblivion.js';
 
 const V = (x, y) => new THREE.Vector2(x, y);
 // Extrudes a side profile (list of [z,y]) across the vehicle's width.
@@ -227,6 +228,7 @@ export function buildVortex() {
 
 // Everything on the ground you can drive. mode: how its main weapon works, when it is not shells or rockets. v and b: top speed forwards and back; cool: seconds between shells or rockets; mg: seconds between bullets.
 export const RIDES = {
+  oblivion: { op: true, mode: 'orbital', build: buildOblivion, hp: 9000, v: 15, b: 8, turn: 1.7, acc: 1.8, r: 2.05, box: 1.9, cool: 9, mg: .05, mgd: 34, mgAt: [-1.12, .54, -1.7], tt: 3.4, h: 2.7, dist: 12, up: 5.4, use: 'Drive the Oblivion', off: 'Leave the Oblivion', arms: 'Orbital railgun and machine gun', armour: 'Oblivion armour', hello: 'Oblivion: one shot from orbit swallows the whole map. Only you and this vehicle stay.' },
   tank: { build: () => buildTank('player'), v: 8, b: 5, turn: 1.25, acc: 1.9, r: 1.95, box: 1.9, cool: 2.4, dmg: 230, blast: 5.2, shell: 95, mg: .11, mgd: 22, tt: 2.4, mz: -4.4, h: 1.9, use: 'Board tank', off: 'Leave tank', arms: 'Cannon and machine gun', armour: 'Tank armour' },
   titan: { op: true, build: () => buildTank('titan'), hp: 4200, v: 11, b: 7, turn: 1.5, acc: 2.4, r: 2.1, box: 2.05, cool: .7, dmg: 360, blast: 7.5, shell: 120, twin: .4, mg: .06, mgd: 34, tt: 4, mz: -4.5, h: 2.1, use: 'Drive the Titan', off: 'Leave the Titan', arms: 'Twin cannons and machine gun', armour: 'Titan armour', hello: 'Titan: twin cannons that reload in under a second. Hold fire.' },
   buggy: { op: true, build: buildBuggy, hp: 2000, v: 19, b: 9, turn: 2.1, acc: 2.2, r: 1.4, box: 1.3, cool: .4, dmg: 230, blast: 5.6, shell: 85, twin: .64, rocket: true, mg: .045, mgd: 26, tt: 6, mz: -.8, gz: -1.7, h: 2.56, use: 'Drive the attack buggy', off: 'Leave the buggy', arms: 'Rockets and rotary gun', armour: 'Buggy armour', hello: 'Attack buggy: very fast, with endless rockets. Hold fire.' },
