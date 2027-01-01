@@ -48,13 +48,13 @@ function pullable(m, inst) {
 }
 // Buildings are merged into a few big meshes. This gives every wall and beam in them, and every plant and stone, its own centre
 // and its own moment to leave, so that they come apart. w.pieces lists them.
-function pieces(w) {
-  w.pieces = []; const box = new THREE.Box3(), seen = new Set(), M = new THREE.Matrix4();
+export function pieces(w) {
+  if (w.pieces) return; w.pieces = []; const box = new THREE.Box3(), seen = new Set(), M = new THREE.Matrix4();
   if (w.static.visible) Object.keys(w.batch.parts).forEach((k, i) => {
     const g = w.static.children[i].geometry, n = g.attributes.position.count, out = g.attributes.aC ? null : new Float32Array(n * 3), at = new THREE.BufferAttribute(new Float32Array(n).fill(NEVER), 1); let o = 0; g.setAttribute('aT', at);
-    for (const p of w.batch.parts[k]) { box.setFromBufferAttribute(p.attributes.position); const c = box.getCenter(V()), m = p.attributes.position.count; if (out) for (let j = o; j < o + m; j++) out.set([c.x, c.y, c.z], j * 3); w.pieces.push({ at, i: o, n: m, x: c.x, z: c.z, x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z, big: Math.min(box.max.x - box.min.x, box.max.z - box.min.z) > 9 || Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 30 }); o += m; } if (out) g.setAttribute('aC', new THREE.BufferAttribute(out, 3));
+    for (const p of w.batch.parts[k]) { box.setFromBufferAttribute(p.attributes.position); const c = box.getCenter(V()), m = p.attributes.position.count; if (out) for (let j = o; j < o + m; j++) out.set([c.x, c.y, c.z], j * 3); w.pieces.push({ at, g, mat: A.mat[k], y0: box.min.y, y1: box.max.y, i: o, n: m, x: c.x, z: c.z, x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z, big: Math.min(box.max.x - box.min.x, box.max.z - box.min.z) > 9 || Math.max(box.max.x - box.min.x, box.max.z - box.min.z) > 30 }); o += m; } if (out) g.setAttribute('aC', new THREE.BufferAttribute(out, 3));
   });
-  for (const o of loose(w)) { if (seen.has(o.geometry)) { const g = new THREE.BufferGeometry(); g.index = o.geometry.index; Object.assign(g.attributes, o.geometry.attributes); o.geometry = g; } seen.add(o.geometry); const at = new THREE.InstancedBufferAttribute(new Float32Array(o.count).fill(NEVER), 1); o.geometry.setAttribute('aT', at); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); const x = M.elements[12], z = M.elements[14]; w.pieces.push({ at, i, n: 1, x, z, x0: x, x1: x, z0: z, z1: z }); } }
+  for (const o of loose(w)) { if (seen.has(o.geometry)) { const g = new THREE.BufferGeometry(); g.index = o.geometry.index; Object.assign(g.attributes, o.geometry.attributes); o.geometry = g; } seen.add(o.geometry); const at = new THREE.InstancedBufferAttribute(new Float32Array(o.count).fill(NEVER), 1); o.geometry.setAttribute('aT', at); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); const x = M.elements[12], z = M.elements[14]; w.pieces.push({ at, o, i, n: 1, x, z, x0: x, x1: x, z0: z, z1: z }); } }
 }
 const off = (b, x, z) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1)); // how far a box is from the beam
 const loose = w => w.root.children.filter(o => o.visible && o.isInstancedMesh);
@@ -154,7 +154,7 @@ export const oblivion = {
     } else {
       const b = t - END, far = D.far * 1.5; S.flash.visible = b < .8; S.flash.position.set(x, 8, z); S.flash.scale.setScalar(8 + far * 1.1 * Math.sqrt(Math.min(1, b / .5))); S.flash.material.uniforms.a.value = Math.max(0, 1 - b / .8) ** 2; S.wall.visible = b < 1.5; S.wall.position.set(x, 0, z); const r = 4 + far * b / 1.5; S.wall.scale.set(r, 22 - 8 * b, r); S.wall.material.uniforms.a.value = Math.max(0, 1 - b / 1.5) ** 1.3; S.wall.material.uniforms.t.value = t; S.column(x, z, Math.max(0, 1 - b / .5)); D.sun = 1 + 1.6 * Math.max(0, 1 - b / .9);
     }
-    const near = [P.tank ? [P.x, (P.y || 0) + 1, P.z, 4.9] : [P.x, P.y + 1, P.z, 1.7], ...(D.own !== P.tank && !D.own.dead ? [[D.own.x, (D.own.y || 0) + 1, D.own.z, 4.9]] : []), ...this.hostages.map(h => [h.x, 1, h.z, 1.8])], on = step(0, .3, c) * (1 - step(END + .7, OVER - .2, t)); S.shields.forEach((m, i) => { const s = near[i]; m.visible = !!s; if (s) { m.position.set(s[0], s[1], s[2]); m.scale.setScalar(s[3]); m.material.uniforms.a.value = on * (.8 + .2 * Math.sin(t * 13)); } });
+    const near = [P.tank ? [P.x, (P.y || 0) + 1, P.z, 4.9] : [P.x, P.y + 1, P.z, 1.7], ...(D.own !== P.tank && !D.own.dead && !D.own.hand ? [[D.own.x, (D.own.y || 0) + 1, D.own.z, 4.9]] : []), ...this.hostages.map(h => [h.x, 1, h.z, 1.8])], on = step(0, .3, c) * (1 - step(END + .7, OVER - .2, t)); S.shields.forEach((m, i) => { const s = near[i]; m.visible = !!s; if (s) { m.position.set(s[0], s[1], s[2]); m.scale.setScalar(s[3]); m.material.uniforms.a.value = on * (.8 + .2 * Math.sin(t * 13)); } });
     if (t > OVER) this.endDoom();
   },
   // One man or tank is gone for good.

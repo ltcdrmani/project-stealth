@@ -147,7 +147,7 @@ export class World {
   truck(x, z, ry = 0, tag = 'vehicle', wreck = false) {
     const g = buildTruck(); g.position.set(x, 0, z); g.rotation.y = ry; this.root.add(g);
     const side = Math.abs(Math.sin(ry)) > .7, w = side ? 6.2 : 2.4, d = side ? 2.4 : 6.2;
-    const p = { mesh: g, x, y: 0, z, hp: 320, kind: 'truck', tag, blast: 7, dmg: 120, ty: 1.2, big: true, r: 1.3 }; p.box = this.solid(x, 0, z, w, 2.5, d);
+    const p = { mesh: g, x, y: 0, z, hp: 320, kind: 'truck', tag, blast: 7, dmg: 120, ty: 1.2, big: true, r: 1.3 }; p.box = this.solid(x, 0, z, w, 2.5, d); p.box.own = p;
     if (wreck) { g.traverse(m => { if (m.isMesh) m.material = A.mat.char; }); this.fires.push({ x, y: 1.1, z, s: 1 }); p.hp = 0; } else this.props.push(p);
     return p;
   }

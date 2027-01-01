@@ -1,6 +1,6 @@
 # Project Stealth
 
-A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, tanks, sixteen powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
+A third-person 3D action game for the browser. Ten missions that get harder one by one, seven weapons and grenades, an Infinity Sword that takes the power of whatever it slices, tanks, sixteen powerful vehicles, a helicopter that lands on rooftops, ziplines, tunnels, changing weather and hostage rescue.
 
 **Play it: https://ltcdrmani.github.io/project-stealth/** (best on a computer with a mouse or trackpad, in Chrome)
 
@@ -26,7 +26,8 @@ Then open http://localhost:3000.
 | Left, Right | Turn; without a mouse, aim locks on to whoever you face |
 | Shift (or C) | Hold to walk quietly: running is heard by guards nearby, walking is not |
 | Space | Jump over barriers, logs and wire; let go of a zipline |
-| Q, or 1 to 7 | Change weapon |
+| Q, or 1 to 8 | Change weapon |
+| 8, then click | Infinity Sword: slice what is close and take its power; with nothing close, use that power. Right-click or Z: next power |
 | T | Aimbot on or off: while you fire or zoom, it locks onto the nearest enemy in sight |
 | B | Fly your shots on or off (see below) |
 | G | Throw a grenade (in the helicopter: fire a rocket) |
@@ -106,6 +107,29 @@ Storm's other nine rockets fly round you in formation. Juggernaut's fireball, Te
 
 - Barbed wire hurts. Tanks drive straight over barriers, logs and wire.
 
+## The Infinity Sword
+
+You carry it in every mission (8). Up close, a click cuts whatever is in front of you in two and its power is yours. Nothing is too hard for it: through a wall it cuts a doorway you can walk through. With nothing in reach, the same click lets the power out of the blade. Right-click or Z goes to the next power, and "Blade" is the sword alone. Powers never run out, and you keep them in every mission, also after closing the page.
+
+| Slice | Power |
+| --- | --- |
+| A powerful vehicle | Its own weapon, on foot. The Oblivion's wins the mission. The Saucer's also lets you fly |
+| A tank | Cannon |
+| The helicopter | Rockets, and you can fly: hold Space to go up, Shift to come down, let go to glide |
+| A guard with an Uzi or rifle; with a machine gun | A stream of bullets; a faster, stronger one |
+| A sniper | One shot through walls and everyone behind them |
+| A rocket soldier | Rockets |
+| An elite | A dash that cuts through everyone, and through walls |
+| The commander | A shockwave all round you |
+| Stone, brick, sand | The ground breaks where you aim |
+| Wood, palms | A fan of thorns |
+| Steel | A flying blade that looks for enemies |
+| Cloth | A giant leap |
+| Fuel | A fireball |
+| A radio, lamps | Lightning |
+
+A vehicle you slice is replaced after half a minute if it was the last one you cut, so missions that need one can always be finished.
+
 ## Weapon rooms, weather and the helicopter
 
 - Every mission has a weapon room (green on the compass). Walk in to take the assault rifle and grenades. These run out; the racks refill after 40 seconds. The original five weapons never run out.
@@ -130,6 +154,7 @@ Infinite health is on by default. Switch it off in the main menu or the pause me
 - `js/pilot.js`: flying your own shots (`SHOTS`)
 - `js/abilities.js`: the powers you have while flying a shot (`POWERS`)
 - `js/vehicles2.js`, `js/powers.js`: the Saucer, Quake, Glacier and Meteor, and what their weapons do
+- `js/sword.js`: the Infinity Sword: cutting, and every power it can take (`GIFTS`)
 - `js/oblivion.js`: the Oblivion, its beam and the hole that swallows the map
 - `js/flight.js`: the helicopter
 - `js/look.js`: weathering, fog, clouds and mountains

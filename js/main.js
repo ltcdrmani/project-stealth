@@ -9,6 +9,7 @@ import { GTAOPass } from '../vendor/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from '../vendor/jsm/postprocessing/ShaderPass.js';
 import { loadAssets } from './assets.js';
+import { GIFTS } from './sword.js';
 import { Game } from './game.js';
 import { Hud } from './hud.js';
 import { audio } from './audio.js';
@@ -66,6 +67,7 @@ $('go').onclick = () => { audio.start(); brief(Math.min(cur, 9)); }; $('pickB').
 function endless(v) { game.endless = v; store.set('endless', v); document.querySelectorAll('.godB').forEach(b => b.textContent = 'Infinite health: ' + (v ? 'On' : 'Off')); }
 endless(store.get('endless', true)); document.querySelectorAll('.godB').forEach(b => b.onclick = () => endless(!game.endless));
 function aimbot(v) { game.bot = v; store.set('bot', v); document.querySelectorAll('.botB').forEach(b => { b.textContent = (b.id ? 'T  ' : '') + 'Aimbot: ' + (v ? 'On' : 'Off'); b.setAttribute('aria-pressed', v); }); }
+game.gifts = store.get('gifts', []).filter(k => GIFTS[k]); game.gift = game.gifts.includes(store.get('gift', null)) ? store.get('gift', null) : null; // the sword keeps what it took
 aimbot(store.get('bot', false)); document.querySelectorAll('.botB:not([data-tap])').forEach(b => b.onclick = () => aimbot(!game.bot));
 function flying(v) { game.fly = v; store.set('fly', v); document.querySelectorAll('.flyB').forEach(b => { b.textContent = (b.id ? 'B  ' : '') + 'Fly your shots: ' + (v ? 'On' : 'Off'); b.setAttribute('aria-pressed', v); }); }
 flying(store.get('fly', true)); document.querySelectorAll('.flyB:not([data-tap])').forEach(b => b.onclick = () => flying(!game.fly));
@@ -74,7 +76,7 @@ const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 Object.assign(game.ui, {
   aimbot() { aimbot(!game.bot); hud.toast(game.bot ? 'Aimbot on: hold fire and it locks onto the nearest enemy' : 'Aimbot off'); },
   fly() { flying(!game.fly); hud.toast(game.fly ? 'Fly your shots: on. Fire from a powerful vehicle and steer the shot.' : 'Fly your shots: off. Hold fire to shoot as before.'); },
-  level: G => { hud.weapon(G); hud.map.load(G); }, objective: (...a) => hud.objective(...a), count: n => hud.count(n), toast: t => hud.toast(t), hit: k => hud.hit(k), kill() {}, hitFrom: a => hud.hitFrom(a), weapon: G => hud.weapon(G),
+  level: G => { hud.weapon(G); hud.map.load(G); }, objective: (...a) => hud.objective(...a), count: n => hud.count(n), toast: t => hud.toast(t), hit: k => hud.hit(k), kill() {}, hitFrom: a => hud.hitFrom(a), weapon: G => hud.weapon(G), gifts(list, cur) { store.set('gifts', list); store.set('gift', cur); },
   pause() { if (game.state === 'play') { game.state = 'pause'; audio.pause(true); show('paused'); } else if (game.state === 'pause') play(); }, voice: () => voice.toggle(t => hud.toast(t)),
   dead() { show('dead'); }, won(G) { const s = G.stats; open = Math.max(open, Math.min(10, cur + 2)); store.set('open', open); store.set('cur', Math.min(9, cur + 1)); setTimeout(() => { if (game.state !== 'won') return; const nx = LEVELS[cur + 1]; $('wTitle').textContent = nx ? 'Mission complete' : 'Everyone is home'; const gain = nx && nx.weapon > LEVELS[cur].weapon ? ` New weapon: ${WEAPONS[nx.weapon].name.toLowerCase()}.` : ''; $('wText').textContent = nx ? `Next: ${nx.name}.${gain}` : 'All ten missions complete. Jai Hind.'; $('wStats').replaceChildren(...[['Time', time(s.time)], ['Enemies down', s.kills], ['Accuracy', s.shots ? Math.round(Math.min(1, s.hits / s.shots) * 100) + '%' : 'Knife only'], ['Times hit down', s.deaths]].flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); $('nextB').textContent = nx ? 'Next mission' : 'Finish'; show('won'); }, cur === 9 ? 4500 : 2200); },
 });

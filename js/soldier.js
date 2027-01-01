@@ -57,9 +57,16 @@ export class Soldier {
     if (!this.gun) return; if (this.far = s.lod) { this.gun.visible = true; }
     this.gun.visible = true; for (const [bone, cq] of this.curl) bone.quaternion.copy(cq);
     this.aim += ((s.aiming ? 1 : 0) - this.aim) * (1 - Math.exp(-dt * 11)); this.recoil *= Math.exp(-dt * 13); if (s.dir) this.dir.lerp(s.dir, 1 - Math.exp(-dt * 18)).normalize();
-    const pitch = Math.asin(Math.max(-1, Math.min(1, this.dir.y))) * this.aim, knife = this.gunId === 'knife'; this.spin(B.Spine1, right, pitch * .55 - .06 * this.aim); this.spin(B.Spine, right, -.05 - run * .05);
+    const pitch = Math.asin(Math.max(-1, Math.min(1, this.dir.y))) * this.aim, blade = this.gunId === 'sword', knife = blade || this.gunId === 'knife'; this.spin(B.Spine1, right, pitch * .55 - .06 * this.aim); this.spin(B.Spine, right, -.05 - run * .05);
     if (this.aim > .3 && !knife) { this.spin(B.Spine1, UP, -.28 * this.aim); this.spin(B.Neck, UP, .28 * this.aim); this.spin(B.Head, right, pitch * .3); }
     const g = this.gun, sh = a0.setFromMatrixPosition(B.RightArm.matrixWorld).clone();
+    if (blade) { // both hands on the hilt: a wide cut from one side to the other, back again with the next one
+      this.slash = Math.max(0, this.slash - dt * 3.2); this.point = Math.max(0, (this.point || 0) - dt); const k = this.slash > 0 ? Math.min(1, (1 - this.slash) * 1.7) : 0, a = (k ? (.5 - .5 * Math.cos(k * Math.PI)) * 2 - 1 : 0) * (this.way || 1), on = k ? Math.min(1, k * 7) * Math.min(1, this.slash * 4) : 0; this.pt = (this.pt || 0) + ((this.point > 0 ? 1 : 0) - (this.pt || 0)) * (1 - Math.exp(-dt * 14));
+      const rest = v().copy(fwd).multiplyScalar(.62).addScaledVector(right, -.3).setY(.72).normalize(), d = v().copy(fwd).multiplyScalar(Math.cos(a * 1.5)).addScaledVector(right, -Math.sin(a * 1.5)).setY(-.28 * a * (this.way || 1)).normalize(); d.lerpVectors(rest, d, on); if (this.pt > .01) d.lerp(this.pointDir || fwd, this.pt * (1 - on)); d.normalize();
+      const hand = sh.clone().addScaledVector(right, -.17 - .16 * a * on).addScaledVector(fwd, .33 + .14 * on + .12 * this.pt).setY(sh.y - .3 + .12 * on + .14 * this.pt); g.position.copy(hand); g.quaternion.setFromRotationMatrix(m0.lookAt(v(), d, UP)); g.quaternion.multiply(q1.setFromAxisAngle(v().set(0, 0, 1), 1.2 * (1 - on))); g.updateMatrixWorld();
+      q0.copy(g.quaternion).multiply(GRIP_R).multiply(this.hand.Right); this.ik('Right', hand.clone().addScaledVector(d, -.06), v().copy(right).multiplyScalar(.8).setY(-1), q0.clone()); const tk = this.toss > 0 ? Math.sin(Math.min(1, (1 - this.toss) * 1.6) * Math.PI) : 0; if (this.toss > 0) this.toss = Math.max(0, this.toss - 1 / 55);
+      const lh = hand.clone().addScaledVector(d, -.17); lh.y += .6 * tk; this.ik('Left', lh, v().copy(right).multiplyScalar(-.8).setY(-1), tk ? undefined : q0.copy(g.quaternion).multiply(GRIP_L2).multiply(this.hand.Left).clone()); return;
+    }
     if (knife) {
       this.slash = Math.max(0, this.slash - dt * 3.1); const u = 1 - this.slash, sw = this.slash > 0 ? Math.sin(Math.min(1, u * 1.35) * Math.PI) : 0, ac = this.slash > 0 ? -1 + 2 * Math.min(1, u * 1.35) : 0;
       const hand = sh.clone().addScaledVector(fwd, .3 + .36 * sw).addScaledVector(right, .06 - .32 * (ac + (this.slash > 0 ? 1 : 0)) * .8).setY(sh.y - .26 + .2 * sw); const d = fwd.clone().addScaledVector(right, -.45 - ac * .8 * sw).setY(.25 - .3 * sw).normalize();
