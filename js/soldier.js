@@ -18,9 +18,11 @@ function basis(f, t, out) { const y = f.clone().normalize(), x = t.clone().addSc
 // Hand poses as (finger direction, thumb-side direction) in gun space.
 const GRIP_R = basis(v().set(-.12, -.42, -1), v().set(0, 1, -.4), q()), GRIP_L = basis(v().set(.75, .35, -.6), v().set(-.55, 0, -.85), q()), GRIP_L2 = basis(v().set(.25, -.45, -1), v().set(0, 1, -.4), q());
 
+export const TALL = 1.06; // the commando stands 1.89 m, 6 ft 2
+
 export class Soldier {
-  constructor(scene, uniform, gun) {
-    this.scene = scene; this.root = new THREE.Group(); scene.add(this.root); const m = this.model = clone(A.soldier.scene); this.root.add(m); const k = this.k = person(uniform), extra = []; this.b = {};
+  constructor(scene, uniform, gun, tall = 1) {
+    this.scene = scene; this.tall = tall; this.root = new THREE.Group(); this.root.scale.setScalar(tall); scene.add(this.root); const m = this.model = clone(A.soldier.scene); this.root.add(m); const k = this.k = person(uniform), extra = []; this.b = {};
     m.traverse(o => { if (o.isMesh) { if (o.name === uniform + '_near') { this.skin = o; o.material = k.m; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } else extra.push(o); } if (o.isBone) this.b[o.name.replace(/^mixamorig:?/, '')] = o; }); extra.forEach(o => o.removeFromParent());
     this.mixer = new THREE.AnimationMixer(m); this.act = {}; for (const c of A.soldier.animations) if (c.name !== 'TPose') { const a = this.act[c.name] = this.mixer.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'Idle' ? 1 : 0); a.time = Math.random() * c.duration; }
     this.root.updateMatrixWorld(true); this.hand = {}; this.curl = [];
@@ -51,8 +53,8 @@ export class Soldier {
     if (s.kneel) { this.model.position.y = -.44; r.updateMatrixWorld(true); this.spin(B.RightUpLeg, right, .1); this.spin(B.LeftUpLeg, right, .1); this.spin(B.RightLeg, right, -1.62); this.spin(B.LeftLeg, right, -1.62); this.spin(B.RightFoot, right, -.75); this.spin(B.LeftFoot, right, -.75); this.spin(B.Spine, right, -.18); }
     if (s.air) { this.spin(B.RightUpLeg, right, .85); this.spin(B.RightLeg, right, -1.15); this.spin(B.LeftUpLeg, right, .2); this.spin(B.LeftLeg, right, -.7); }
     if (s.climb) { this.climbT += s.speed * dt * 2.6; const c = Math.sin(this.climbT), up = i => .25 + .5 * (.5 + .5 * i * c); this.spin(B.RightUpLeg, right, .3 + up(1)); this.spin(B.RightLeg, right, -.5 - up(1)); this.spin(B.LeftUpLeg, right, .3 + up(-1)); this.spin(B.LeftLeg, right, -.5 - up(-1));
-      for (const [n, i] of [['Right', -1], ['Left', 1]]) { t0.copy(r.position).addScaledVector(right, n === 'Right' ? .24 : -.24).addScaledVector(fwd, .4).setY(s.y + 1.62 + i * c * .22); this.ik(n, t0.clone(), v().copy(right).multiplyScalar(n === 'Right' ? .6 : -.6).setY(-1)); } if (this.gun) this.gun.visible = false; return; }
-    if (s.hang) { for (const [n, i] of [['Right', 1], ['Left', -1]]) { t0.copy(r.position).addScaledVector(right, .13 * i).addScaledVector(fwd, .06).setY(s.y + 2.04); this.ik(n, t0.clone(), v().copy(right).multiplyScalar(i).addScaledVector(fwd, .3)); } if (this.gun) this.gun.visible = false; return; }
+      for (const [n, i] of [['Right', -1], ['Left', 1]]) { t0.copy(r.position).addScaledVector(right, n === 'Right' ? .24 : -.24).addScaledVector(fwd, .4).setY(s.y + 1.62 * this.tall + i * c * .22); this.ik(n, t0.clone(), v().copy(right).multiplyScalar(n === 'Right' ? .6 : -.6).setY(-1)); } if (this.gun) this.gun.visible = false; return; }
+    if (s.hang) { for (const [n, i] of [['Right', 1], ['Left', -1]]) { t0.copy(r.position).addScaledVector(right, .13 * i).addScaledVector(fwd, .06).setY(s.y + 2.04 * this.tall); this.ik(n, t0.clone(), v().copy(right).multiplyScalar(i).addScaledVector(fwd, .3)); } if (this.gun) this.gun.visible = false; return; }
     if (s.captive) { for (const [n, i] of [['Right', 1], ['Left', -1]]) { p0.setFromMatrixPosition(B.Head.matrixWorld); t0.copy(p0).addScaledVector(right, .125 * i).addScaledVector(fwd, -.03).setY(p0.y + .045); this.ik(n, t0.clone(), v().copy(right).multiplyScalar(i).addScaledVector(fwd, .25)); } return; }
     if (!this.gun) return; if (this.far = s.lod) { this.gun.visible = true; }
     this.gun.visible = true; for (const [bone, cq] of this.curl) bone.quaternion.copy(cq);

@@ -79,7 +79,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && gam
 
 // ---------- frame loop ----------
 let last = performance.now(), auto = store.get('q', null) === null, slow = 0, seen = 0, skip = 0; const STEP = 1 / 60; let acc = 0;
-function menuCam(t) { const P = game.player; if (!P || !game.rig) return; const brf = !$('brief').hidden; const a = (brf ? .55 : 2.55) + Math.sin(t * .12) * .13, r = brf ? 3.4 : 2.35; camera.position.set(P.x + Math.sin(a) * r, 1.45 + Math.sin(t * .2) * .06, P.z + Math.cos(a) * r); const s = Math.min(.8, W / H * .42); camera.lookAt(P.x - Math.cos(a) * s, 1.38, P.z + Math.sin(a) * s); camera.fov += (48 - camera.fov) * .2; camera.updateProjectionMatrix(); }
+function menuCam(t) { const P = game.player; if (!P || !game.rig) return; const brf = !$('brief').hidden; const a = (brf ? .55 : 2.55) + Math.sin(t * .12) * .13, r = brf ? 3.4 : 2.35; camera.position.set(P.x + Math.sin(a) * r, 1.53 + Math.sin(t * .2) * .06, P.z + Math.cos(a) * r); const s = Math.min(.8, W / H * .42); camera.lookAt(P.x - Math.cos(a) * s, 1.46, P.z + Math.sin(a) * s); camera.fov += (48 - camera.fov) * .2; camera.updateProjectionMatrix(); }
 function frame(now) {
   requestAnimationFrame(frame); let dt = Math.min(.1, (now - last) / 1000); last = now; if (busy || !game.world || self.__hold) return; const t = now / 1000;
   if (game.state === 'menu') { game.rig.update(dt, { ...game.player, speed: 0, yaw: 0, aiming: false }); menuCam(t); game.fx.update(dt, camera.position); game.weather.update(dt, camera, false); game.world.follow(game.player.x, game.player.z); game.patch.visible = false; }
