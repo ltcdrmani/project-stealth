@@ -10,19 +10,19 @@ export class MiniMap {
     const rect = (b, k = 0) => [X(b.x0 - k), Z(b.z0 - k), (b.x1 - b.x0 + k * 2) * K, (b.z1 - b.z0 + k * 2) * K], inT = b => [...w.tunnels, ...w.hangars].some(t => { const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, r = t.rect; return x > r[0] - .1 && x < r[1] + .1 && z > r[2] - .1 && z < r[3] + .1; });
     for (const b of w.phys.boxes) { if (b.mobile || b.deck || b.y0 > 1.5 || inT(b)) continue; const thin = Math.min(b.x1 - b.x0, b.z1 - b.z0) < .5; if (b.crush) { g.fillStyle = '#1f1c16'; g.fillRect(...rect(b)); continue; } g.fillStyle = b.soft ? '#9c937c' : '#c9bda1'; g.fillRect(...rect(b, thin ? .15 : 0)); }
     for (const t of w.tunnels) { const r = t.rect, q = t.room; g.fillStyle = '#6e5636'; g.fillRect(X(r[0]), Z(r[2]), (r[1] - r[0]) * K, (r[3] - r[2]) * K); g.fillStyle = '#14110c'; g.fillRect(X(q[0]), Z(q[2]), (q[1] - q[0]) * K, (q[3] - q[2]) * K); g.setLineDash([7, 6]); g.strokeStyle = '#e8b36a'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(t.x0), Z(t.z0)); g.lineTo(X(t.x1), Z(t.z1)); g.stroke(); g.setLineDash([]); }
-    for (const h of w.hangars) { const r = h.rect; g.fillStyle = '#3a2f12'; g.fillRect(X(r[0]), Z(r[2]), (r[1] - r[0]) * K, (r[3] - r[2]) * K); g.strokeStyle = '#ffd34d'; g.lineWidth = 4; g.strokeRect(X(r[0]) + 2, Z(r[2]) + 2, (r[1] - r[0]) * K - 4, (r[3] - r[2]) * K - 4); }
+    for (const h of w.hangars) { const r = h.rect; g.fillStyle = '#3a3428'; g.fillRect(X(r[0]), Z(r[2]), (r[1] - r[0]) * K, (r[3] - r[2]) * K); g.strokeStyle = '#a89a78'; g.lineWidth = 4; g.strokeRect(X(r[0]) + 2, Z(r[2]) + 2, (r[1] - r[0]) * K - 4, (r[3] - r[2]) * K - 4); }
     for (const d of w.decks) { g.fillStyle = '#efe5cd'; g.fillRect(X(d.x - d.w / 2), Z(d.z - d.d / 2), d.w * K, d.d * K); g.strokeStyle = '#6d6248'; g.lineWidth = 2; g.strokeRect(X(d.x - d.w / 2), Z(d.z - d.d / 2), d.w * K, d.d * K); }
     g.strokeStyle = '#46c8ea'; g.lineWidth = 5; for (const z of w.zips) { g.beginPath(); g.moveTo(X(z.a.x), Z(z.a.z)); g.lineTo(X(z.b.x), Z(z.b.z)); g.stroke(); for (const e of [z.a, z.b]) { g.fillStyle = '#46c8ea'; g.beginPath(); g.arc(X(e.x), Z(e.z), 6, 0, TAU); g.fill(); } }
   }
   // Which way to go: a point some metres along the route to the objective.
   guide(G, dt, P) {
-    const m = G.mark; if (!m) { this.route = []; return null; } const direct = G.ride || P.y > 1.5 || !!P.tank?.air || Math.hypot(m.x - P.x, m.z - P.z) < 5;
+    const m = G.mark; if (!m) { this.route = []; return null; } const direct = P.y > 1.5 || !!P.tank?.air || Math.hypot(m.x - P.x, m.z - P.z) < 5;
     if ((this.t -= dt) <= 0 || (this.goal && Math.hypot(this.goal.x - m.x, this.goal.z - m.z) > 6)) { this.t = .8; this.goal = { x: m.x, z: m.z }; this.route = direct ? [] : G.world.phys.path(P.x, P.z, m.x, m.z, !!P.tank); }
     if (direct || !this.route.length) return m; while (this.route.length > 1 && Math.hypot(this.route[0].x - P.x, this.route[0].z - P.z) < 2.5) this.route.shift();
     let left = 8, p = P; for (const q of this.route) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d >= left) return { x: p.x + (q.x - p.x) * left / d, z: p.z + (q.z - p.z) * left / d }; left -= d; p = q; } return this.route.at(-1);
   }
   update(G, dt) {
-    if (!this.base || G.world !== this.world) return; const U = G.player, Q = G.ride, P = Q ? { x: Q.p.x, y: Q.p.y, z: Q.p.z, yaw: Q.yaw, tank: U.tank } : U, yaw = G.cam.yaw, m = G.mark, to = this.guide(G, dt, P);
+    if (!this.base || G.world !== this.world) return; const P = G.player, yaw = G.cam.yaw, m = G.mark, to = this.guide(G, dt, P);
     const far = m ? Math.hypot(m.x - P.x, m.z - P.z) : 0; this.way.hidden = !to || far < 4 || P.scope || G.state !== 'play';
     if (to) { const a = wrap(Math.atan2(-(to.x - P.x), -(to.z - P.z)) - yaw); this.a = this.a == null ? a : this.a + wrap(a - this.a) * Math.min(1, dt * 9); this.arrow.style.transform = `perspective(140px) rotateX(38deg) rotate(${-this.a}rad)`; }
     if (this.n++ % 2) return; // the picture itself is redrawn every other frame
@@ -32,7 +32,7 @@ export class MiniMap {
     c.save(); c.beginPath(); c.arc(C, C, RIM, 0, TAU); c.clip(); if (m) { c.strokeStyle = '#ffa03c'; c.lineWidth = 6; c.lineCap = 'round'; c.setLineDash([3, 13]); c.beginPath(); c.moveTo(C, C); for (const q of this.route.length ? this.route : [m]) c.lineTo(...at(q.x, q.z)); c.stroke(); c.setLineDash([]); } c.restore();
     const disc = (p, r, col, txt, ink = '#14110c') => { c.fillStyle = col; c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 3; c.beginPath(); c.arc(p[0], p[1], r, 0, TAU); c.fill(); c.stroke(); if (txt) { c.fillStyle = ink; c.font = `700 ${Math.round(r * 1.5)}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, p[0], p[1] + 1); } }, show = (o, ...a) => { const p = at(o.x, o.z); if (inside(p, RIM - 8)) disc(p, ...a); };
     for (const a of this.world.armouries) show(a, 11, a.t > 0 ? '#4f7f60' : '#6cff9a', 'W'); for (const p of this.world.pads) show(p, 12, '#eef6ff', 'H', '#1d4f7a');
-    for (const p of G.packs) show(p, 7, p.boost ? '#ff9a2a' : '#46e07a'); for (const t of G.tanks) if (!t.dead && (Q || t !== P.tank)) show(t, 11, t.K.op ? '#ffd34d' : '#d8c48a', t.K.op ? '★' : 'T');
+    for (const p of G.packs) show(p, 7, p.boost ? '#ff9a2a' : '#46e07a'); for (const t of G.tanks) if (!t.dead && t !== P.tank) show(t, 11, '#d8c48a', 'T');
     if (G.chopper && !G.chopper.dead && G.chopper !== P.tank) disc(clampTo(at(G.chopper.x, G.chopper.z)), 11, '#8fd0ff', '✈'); 
     // every living enemy: a full dot when near, a small one on the rim pointing at those further off; a white edge means he is after you
     for (const e of G.enemies) if (e.alive) { const q = at(e.x, e.z), far = !inside(q, RIM - 8), p = far ? clampTo(q) : q, on = e.isTank ? e.awake : e.see || e.state === 'combat'; c.fillStyle = on ? '#ff3a24' : '#e2685a'; c.strokeStyle = on && !far ? '#fff' : 'rgba(0,0,0,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(p[0], p[1], far ? 6 : e.isTank ? 12 : 8.5, 0, TAU); c.fill(); c.stroke(); }

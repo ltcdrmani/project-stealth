@@ -40,7 +40,6 @@ export class Enemy {
   }
   update(dt) {
     const G = this.G, P = G.player, ph = G.world.phys, t = this.t;
-    if (this.alive && this.ice > 0) return; if (this.alive && (this.lift || this.void)) { this.speed = 0; this.yaw += dt * 6; this.rig.update(dt, { x: this.x, y: this.y, z: this.z, yaw: this.yaw, speed: 0, air: !!this.void }); return; } if (this.gone) { this.deadT += dt; return; }
     if (!this.alive) { this.deadT += dt; if (this.y > 0 && !this.perch) this.y = Math.max(0, this.y - 6 * dt); this.rig.update(dt, this); return; }
     const dx = P.x - this.x, dz = P.z - this.z, dy = P.y + 1.2 - (this.y + 1.5), dist = Math.hypot(dx, dz), toP = yawTo(dx, dz), D = G.diff; let aiming = false;
     if ((this.sense -= dt) <= 0) { this.sense = .14; const view = P.dead ? 0 : (P.tank ? 60 : this.type === 'sniper' ? 100 : D.view * G.weather.sight) * (this.state === 'patrol' ? 1 : 1.5), fov = this.state === 'combat' ? 3.2 : 1.05; this.see = dist < view && Math.abs(angDiff(this.yaw, toP)) < fov && sees(ph, P, this.eye, { x: P.x, y: P.y + (P.tank ? 1.9 : 1.35), z: P.z }) || (dist < 1.6 && !P.dead && this.state === 'combat');
@@ -94,7 +93,7 @@ export class EnemyTank {
   hurt(d) { if (!this.alive) return; this.hp -= d; this.awake = true; if (this.hp <= 0) { this.alive = false; const g = this.G; g.fx.explode(this.x, 1.6, this.z, 9); audio.boom(this.x, this.z, 1.2); g.burn(this.m.root); g.fx.blaze(this.x, 1.9, this.z, 1.4, 60); this.m.turret.rotation.z = .12; this.m.turret.position.y += .1; g.onKill(this); } }
   hear() { this.awake = true; } alert() { this.awake = true; }
   update(dt) {
-    if (!this.alive || this.ice > 0 || this.void) return; const G = this.G, P = G.player, ph = G.world.phys, dx = P.x - this.x, dz = P.z - this.z, d = Math.hypot(dx, dz), R = 2.0; const i = ph.boxes.indexOf(this.box); if (i >= 0) ph.boxes.splice(i, 1);
+    if (!this.alive) return; const G = this.G, P = G.player, ph = G.world.phys, dx = P.x - this.x, dz = P.z - this.z, d = Math.hypot(dx, dz), R = 2.0; const i = ph.boxes.indexOf(this.box); if (i >= 0) ph.boxes.splice(i, 1);
     if ((this.sense -= dt) <= 0) { this.sense = .2; this.see = !P.dead && d < 75 && sees(ph, P, { x: this.x, y: 2.3, z: this.z }, { x: P.x, y: P.y + 1.4, z: P.z }); if (this.see) this.awake = true; }
     let sp = 0; if (this.awake && !P.dead) {
       if ((this.think -= dt) <= 0) { this.think = 4 + Math.random() * 3; if (!this.see || d > 42) this.path = ph.path(this.x, this.z, P.x + (Math.random() - .5) * 14, P.z + (Math.random() - .5) * 14, true); else if (Math.random() < .7) { const a = Math.random() * 6.3; this.path = ph.path(this.x, this.z, this.x + Math.cos(a) * 11, this.z + Math.sin(a) * 11, true); } else this.path = []; }

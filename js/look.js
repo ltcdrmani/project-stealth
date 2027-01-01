@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 export const DETAIL = { value: 5 }; // noise layers: lowered on the Low and Medium graphics settings
 // Weather values shared by every material: how wet surfaces are, how hard it rains, how strong the wind is.
-export const ENV = { wet: { value: 0 }, rain: { value: 0 }, wind: { value: .25 }, time: { value: 0 }, burn: { value: new THREE.Vector4(0, 0, 1, 0) }, glow: { value: 0 } }; // burn: scorched ground (x, z, radius, how much), glow: embers in it
+export const ENV = { wet: { value: 0 }, rain: { value: 0 }, wind: { value: .25 }, time: { value: 0 } };
 export const NOISE = `
 uniform int uOct;
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}

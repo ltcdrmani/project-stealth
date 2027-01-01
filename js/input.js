@@ -2,7 +2,7 @@
 export const held = {}; const taps = [];
 export const tap = a => taps.push(a), drain = () => taps.splice(0);
 const HOLD = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'sideL', ArrowRight: 'right', KeyD: 'sideR', Space: 'rise', ShiftLeft: 'sink', ShiftRight: 'sink', KeyC: 'sink', KeyF: 'fire', Enter: 'fire', ControlLeft: 'fire', ControlRight: 'fire' };
-const TAP = { Space: 'jump', KeyR: 'reload', KeyQ: 'next', KeyE: 'use', KeyZ: 'scope', KeyV: 'voice', KeyM: 'mute', KeyT: 'aimbot', KeyB: 'fly', KeyP: 'pause', Escape: 'pause', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', Digit8: 'w7', KeyG: 'grenade' };
+const TAP = { Space: 'jump', KeyR: 'reload', KeyQ: 'next', KeyE: 'use', KeyZ: 'scope', KeyV: 'voice', KeyM: 'mute', KeyT: 'aimbot', KeyP: 'pause', Escape: 'pause', Digit1: 'w0', Digit2: 'w1', Digit3: 'w2', Digit4: 'w3', Digit5: 'w4', Digit6: 'w5', Digit7: 'w6', KeyG: 'grenade' };
 // Mouse or trackpad aim. Captured: movement turns the view. Not captured (some pages forbid it): the crosshair follows the cursor and the view turns near the edges.
 export const mouse = { on: false, locked: false, dx: 0, dy: 0, x: 0, y: 0, idle: 0, edge: false, turnX: 0, turnY: 0 };
 let view = null, kind = 'mouse', mine = false, lost = () => {};
@@ -20,10 +20,6 @@ export function look(dt, zoom, scoped) {
   if (!mouse.locked && mouse.edge) { const f = (v, d, m) => Math.abs(v) < d ? 0 : Math.sign(v) * Math.pow((Math.abs(v) - d) / (1 - d), 1.5) * m * zoom; o.x -= f(mouse.x, .35, 2.7) * dt; o.y += f(mouse.y, .45, 1.2) * dt; }
   mouse.dx = mouse.dy = 0; return o;
 }
-// Steering a shot: the mouse turns it directly. Where the mouse cannot be captured, the edge of the screen keeps it turning.
-export function steer(dt) {
-  mouse.idle += dt; const o = { x: -mouse.dx * .0024, y: -mouse.dy * .0024 }; mouse.dx = mouse.dy = 0; if (!mouse.locked && mouse.on && kind === 'mouse') { const f = v => Math.abs(v) < .8 ? 0 : Math.sign(v) * (Math.min(1, Math.abs(v)) - .8) * 11; o.x -= f(mouse.x) * dt; o.y += f(mouse.y) * .7 * dt; } return o;
-}
 export function initInput(playing, canvas, onLost) {
   initMouse(playing, canvas, onLost);
   addEventListener('keydown', e => { if (e.metaKey || e.altKey) return; const h = HOLD[e.code], t = TAP[e.code]; if (!playing()) { if (e.code === 'Escape' || e.code === 'KeyP') tap('pause'); return; } if (h || t) e.preventDefault(); if (h) held[h] = 1; if (t && !e.repeat) tap(t); });
@@ -35,7 +31,7 @@ export function initInput(playing, canvas, onLost) {
 export function release() { for (const k in held) held[k] = 0; }
 
 // Voice: works in Chrome and Edge when the page is allowed to use the microphone.
-const WORDS = [[/\b(hold|cease|stop fire|stop firing)\b/, () => held.fire = 0], [/\b(fire|shoot|attack|stab|slice|cut)\b/, () => pulse('fire', 900)], [/\breload\b/, () => tap('reload')], [/\bjump\b/, () => tap('jump')], [/\bknife\b/, () => tap('w0')], [/\b(sword|infinity|blade)\b/, () => tap('w7')], [/\bpower\b/, () => tap('scope')],  [/\bpistol\b/, () => tap('w1')], [/\b(uzi|oozie|uzis)\b/, () => tap('w2')], [/\bmachine ?gun\b/, () => tap('w3')], [/\bsniper\b/, () => tap('w4')], [/\b(rifle|assault)\b/, () => tap('w5')], [/\b(rocket|rockets|launcher)\b/, () => tap(flying() ? 'grenade' : 'w6')], [/\b(grenade|grenades|throw)\b/, () => tap('grenade')], [/\b(up|rise|higher)\b/, () => pulse('rise', 1400)], [/\b(down|lower)\b/, () => pulse('sink', 1400)], [/\b(next|change|switch)\b/, () => tap('next')], [/\b(scope|zoom)\b/, () => tap('scope')], [/\b(enter|exit|use|tank|open|helicopter|land|board)\b/, () => tap('use')], [/\b(forward|go|run|move|climb)\b/, () => { held.down = 0; held.up = 1; }], [/\b(back|retreat)\b/, () => { held.up = 0; pulse('down', 1200); }], [/\bstop\b/, () => { held.up = held.down = 0; }], [/\bleft\b/, () => pulse('left', 330)], [/\bright\b/, () => pulse('right', 330)], [/\bpause\b/, () => tap('pause')]];
+const WORDS = [[/\b(hold|cease|stop fire|stop firing)\b/, () => held.fire = 0], [/\b(fire|shoot|attack|stab)\b/, () => pulse('fire', 900)], [/\breload\b/, () => tap('reload')], [/\bjump\b/, () => tap('jump')], [/\bknife\b/, () => tap('w0')], [/\bpistol\b/, () => tap('w1')], [/\b(uzi|oozie|uzis)\b/, () => tap('w2')], [/\bmachine ?gun\b/, () => tap('w3')], [/\bsniper\b/, () => tap('w4')], [/\b(rifle|assault)\b/, () => tap('w5')], [/\b(rocket|rockets|launcher)\b/, () => tap(flying() ? 'grenade' : 'w6')], [/\b(grenade|grenades|throw)\b/, () => tap('grenade')], [/\b(up|rise|higher)\b/, () => pulse('rise', 1400)], [/\b(down|lower)\b/, () => pulse('sink', 1400)], [/\b(next|change|switch)\b/, () => tap('next')], [/\b(scope|zoom)\b/, () => tap('scope')], [/\b(enter|exit|use|tank|open|helicopter|land|board)\b/, () => tap('use')], [/\b(forward|go|run|move|climb)\b/, () => { held.down = 0; held.up = 1; }], [/\b(back|retreat)\b/, () => { held.up = 0; pulse('down', 1200); }], [/\bstop\b/, () => { held.up = held.down = 0; }], [/\bleft\b/, () => pulse('left', 330)], [/\bright\b/, () => pulse('right', 330)], [/\bpause\b/, () => tap('pause')]];
 let flying = () => false; export function whenFlying(f) { flying = f; }
 const pulse = (k, ms) => { held[k] = 1; clearTimeout(pulse[k]); pulse[k] = setTimeout(() => held[k] = 0, ms); };
 export function runCommand(text) { let n = 0, t = ' ' + text.toLowerCase() + ' '; if (/machine ?gun/.test(t)) t = t.replace(/machine ?gun/, ' machinegun '); for (const [re, f] of WORDS) if (re.test(t)) { f(); n++; if (n === 1 && f === WORDS[0][1]) break; } return n; }

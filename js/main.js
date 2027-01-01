@@ -9,7 +9,6 @@ import { GTAOPass } from '../vendor/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from '../vendor/jsm/postprocessing/ShaderPass.js';
 import { loadAssets } from './assets.js';
-import { GIFTS } from './sword.js';
 import { Game } from './game.js';
 import { Hud } from './hud.js';
 import { audio } from './audio.js';
@@ -67,16 +66,12 @@ $('go').onclick = () => { audio.start(); brief(Math.min(cur, 9)); }; $('pickB').
 function endless(v) { game.endless = v; store.set('endless', v); document.querySelectorAll('.godB').forEach(b => b.textContent = 'Infinite health: ' + (v ? 'On' : 'Off')); }
 endless(store.get('endless', true)); document.querySelectorAll('.godB').forEach(b => b.onclick = () => endless(!game.endless));
 function aimbot(v) { game.bot = v; store.set('bot', v); document.querySelectorAll('.botB').forEach(b => { b.textContent = (b.id ? 'T  ' : '') + 'Aimbot: ' + (v ? 'On' : 'Off'); b.setAttribute('aria-pressed', v); }); }
-game.gifts = store.get('gifts', []).filter(k => GIFTS[k]); game.gift = game.gifts.includes(store.get('gift', null)) ? store.get('gift', null) : null; // the sword keeps what it took
 aimbot(store.get('bot', false)); document.querySelectorAll('.botB:not([data-tap])').forEach(b => b.onclick = () => aimbot(!game.bot));
-function flying(v) { game.fly = v; store.set('fly', v); document.querySelectorAll('.flyB').forEach(b => { b.textContent = (b.id ? 'B  ' : '') + 'Fly your shots: ' + (v ? 'On' : 'Off'); b.setAttribute('aria-pressed', v); }); }
-flying(store.get('fly', true)); document.querySelectorAll('.flyB:not([data-tap])').forEach(b => b.onclick = () => flying(!game.fly));
 document.querySelectorAll('.back').forEach(b => b.onclick = () => show(from)); document.querySelectorAll('.menuB').forEach(b => b.onclick = menu); $('bGo').onclick = play; $('resume').onclick = play; $('restart').onclick = $('restart2').onclick = () => brief(cur); $('retry').onclick = () => { game.retry(); play(); }; $('nextB').onclick = () => cur < 9 ? brief(cur + 1) : (cur = 0, menu());
 const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 Object.assign(game.ui, {
   aimbot() { aimbot(!game.bot); hud.toast(game.bot ? 'Aimbot on: hold fire and it locks onto the nearest enemy' : 'Aimbot off'); },
-  fly() { flying(!game.fly); hud.toast(game.fly ? 'Fly your shots: on. Fire from a powerful vehicle and steer the shot.' : 'Fly your shots: off. Hold fire to shoot as before.'); },
-  level: G => { hud.weapon(G); hud.map.load(G); }, objective: (...a) => hud.objective(...a), count: n => hud.count(n), toast: t => hud.toast(t), hit: k => hud.hit(k), kill() {}, hitFrom: a => hud.hitFrom(a), weapon: G => hud.weapon(G), gifts(list, cur) { store.set('gifts', list); store.set('gift', cur); },
+  level: G => { hud.weapon(G); hud.map.load(G); }, objective: (...a) => hud.objective(...a), count: n => hud.count(n), toast: t => hud.toast(t), hit: k => hud.hit(k), kill() {}, hitFrom: a => hud.hitFrom(a), weapon: G => hud.weapon(G),
   pause() { if (game.state === 'play') { game.state = 'pause'; audio.pause(true); show('paused'); } else if (game.state === 'pause') play(); }, voice: () => voice.toggle(t => hud.toast(t)),
   dead() { show('dead'); }, won(G) { const s = G.stats; open = Math.max(open, Math.min(10, cur + 2)); store.set('open', open); store.set('cur', Math.min(9, cur + 1)); setTimeout(() => { if (game.state !== 'won') return; const nx = LEVELS[cur + 1]; $('wTitle').textContent = nx ? 'Mission complete' : 'Everyone is home'; const gain = nx && nx.weapon > LEVELS[cur].weapon ? ` New weapon: ${WEAPONS[nx.weapon].name.toLowerCase()}.` : ''; $('wText').textContent = nx ? `Next: ${nx.name}.${gain}` : 'All ten missions complete. Jai Hind.'; $('wStats').replaceChildren(...[['Time', time(s.time)], ['Enemies down', s.kills], ['Accuracy', s.shots ? Math.round(Math.min(1, s.hits / s.shots) * 100) + '%' : 'Knife only'], ['Times hit down', s.deaths]].flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); $('nextB').textContent = nx ? 'Next mission' : 'Finish'; show('won'); }, cur === 9 ? 4500 : 2200); },
 });
@@ -93,7 +88,7 @@ function frame(now) {
 }
 const sv = new THREE.Vector3(), sf = new THREE.Vector3();
 function rays() { const s = grade.uniforms.sun.value, w = game.world; s.z = 0; if (!Q || !w?.sunDir || !w.sky || w.time.sky === 'night') return; camera.updateMatrixWorld(); const f = camera.getWorldDirection(sf).dot(w.sunDir); if (f < .35) return; sv.copy(camera.position).addScaledVector(w.sunDir, 100).project(camera); const e = Math.max(Math.abs(sv.x), Math.abs(sv.y)); s.set(sv.x * .5 + .5, sv.y * .5 + .5, Math.max(0, Math.min(1, (1.5 - e) * 2)) * (1 - game.weather.now.cover)); }
-function draw(t) { if (game.state === 'pause' && skip++ % 20) return; rays(); grade.uniforms.t.value = t; if (game.world?.sky) game.world.sky.material.uniforms.t.value = t; grade.uniforms.hurt.value = game.player ? Math.max(0, .5 - game.player.hurtT) : 0; if (safe) { renderer.setRenderTarget(null); renderer.render(scene, camera); } else { if (gtao) gtao.enabled = !game.doom || game.doom.burst; composer.render(); } if (!safe && !game.doom && !(++checks % (checks < 150 ? 30 : 240))) health(); }
+function draw(t) { if (game.state === 'pause' && skip++ % 20) return; rays(); grade.uniforms.t.value = t; if (game.world?.sky) game.world.sky.material.uniforms.t.value = t; grade.uniforms.hurt.value = game.player ? Math.max(0, .5 - game.player.hurtT) : 0; if (safe) { renderer.setRenderTarget(null); renderer.render(scene, camera); } else { composer.render(); } if (!safe && !(++checks % (checks < 150 ? 30 : 240))) health(); }
 // Some graphics drivers fail at one of the effects. If much of the finished picture is pure black, switch to the plain renderer.
 function black() { const g = renderer.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, a = new Uint8Array(h * 4); let n = 0; renderer.setRenderTarget(null); for (let i = 0; i < 8; i++) { g.readPixels(Math.floor((i + .5) / 8 * w), 0, 1, h, g.RGBA, g.UNSIGNED_BYTE, a); for (let k = 0; k < a.length; k += 4) if (a[k] + a[k + 1] + a[k + 2] < 9) n++; } return n / (8 * h); }
 function health() { const b = black(); bad = b > .25 ? bad + 1 : 0; if (bad > 1) { safe = true; console.warn('Black picture detected (' + Math.round(b * 100) + '%), effects switched off'); } }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { A, Batch, boxGeo } from './assets.js';
 import { World } from './world.js';
 
-const SIDE = { s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] }, YAW = { s: Math.PI, n: 0, e: -Math.PI / 2, w: Math.PI / 2 };
+const SIDE = { s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] };
 const seeded = (x, z) => { let s = Math.abs(Math.round(x * 131 + z * 577)) + 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
@@ -83,8 +83,8 @@ Object.assign(World.prototype, {
   // A line of obstacles across a road: `kinds` is a word such as 'blt' (barrier, logs, tyres, wire = w).
   block(x, z, along, kinds) { const M = { b: ['barrier', 3], l: ['logs', 3.4], t: ['tyres', 3], w: ['wire', 5] }, list = [...kinds].map(k => M[k]), L = list.reduce((s, m) => s + m[1], 0); let p = -L / 2; for (const [f, n] of list) { const o = p + n / 2; this[f](along === 'x' ? x + o : x, along === 'x' ? z : z + o, along, n); p += n; } },
 
-  // An abandoned hangar with something powerful parked inside. `face` is the open side.
-  hangar(x, z, face, kind) {
+  // An abandoned hangar. `face` is the open side.
+  hangar(x, z, face) {
     const ry = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }[face], C = Math.round(Math.cos(ry)), S = Math.round(Math.sin(ry)), W = 10, D = 10, H = 5.4, t = .4, b = this.batch, q = seeded(x, z), at = (lx, lz) => [x + lx * C + lz * S, z - lx * S + lz * C];
     const put = (m, lx, y, lz, w, h, d, col, uv = 2.5, solid, r) => { const [px, pz] = at(lx, lz), ww = S ? d : w, dd = S ? w : d; if (r) b.add(m, boxGeo(w, h, d, uv), [px, y, pz], col, [r[0], ry + r[1], r[2]]); else b.add(m, boxGeo(ww, h, dd, uv), [px, y, pz], col); if (solid) this.solid(px, y - h / 2, pz, ww, h, dd); };
     const brick = [0xb98f78, 0xa8806a, 0xc09a82, 0x9b7a68];
@@ -103,14 +103,9 @@ Object.assign(World.prototype, {
     { const [px, pz] = at(-1.2, D / 2 + .18), m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, .72), new THREE.MeshStandardMaterial({ map: A.tex.keepOut, roughness: .8, side: THREE.DoubleSide })); m.position.set(px, 4.95, pz); m.rotation.set(0, ry, -.09, 'YXZ'); this.root.add(m); }
     const rect = [x - 5.4, x + 5.4, z - 5.4, z + 5.4], [dx, dz] = at(0, D / 2 + 4); this.zones.push(rect); this.shelters.push({ x, z, rect: [x - 4.8, x + 4.8, z - 4.8, z + 4.8] }); this.keep.push([x, z, 7], [dx, dz, 4]);
     this.lights.unshift({ x, y: 4.3, z, c: 0xffc98a, i: 46, d: 13, small: true }); { const [px, pz] = at(0, 0); put('glow', 0, H - .12, 0, .5, .06, .16, 0xffdca8); }
-    this.tankSpots.push({ x, z, ry: YAW[face], kind }); this.hangars.push({ x, z, rect, face, kind, door: { x: dx, z: dz } });
+    this.hangars.push({ x, z, rect });
   },
 
-  // A powerful vehicle parked in the open: yellow corner marks on the ground and a small beacon.
-  park(x, z, face, kind) {
-    const ry = YAW[face], b = this.batch, C = Math.cos(ry), S = Math.sin(ry), at = (u, v) => [x + u * C + v * S, z - u * S + v * C]; for (const s of [-1, 1]) for (const e of [-1, 1]) { const [px, pz] = at(s * 2.2, e * 4.1), [qx, qz] = at(s * 2.6, e * 3.7); b.box('paint', px, .02, pz, .9, .03, .14, 0xd9a92a, 1, [0, ry, 0]); b.box('paint', qx, .02, qz, .14, .03, .9, 0xd9a92a, 1, [0, ry, 0]); }
-    const [bx, bz] = at(2.7, -4.3); b.cyl('steel', bx, .6, bz, .04, .05, 1.2, 0x2a2b2c, 0, 10); b.cyl('glow', bx, 1.27, bz, .07, .07, .14, 0xffb347, 0, 14); this.solid(bx, 0, bz, .16, 1.3, .16); this.tankSpots.push({ x, z, ry, kind }); this.keep.push([x, z, 6.5]); (this.parks ||= []).push({ x, z, ry, kind });
-  },
   onRoad(x, z, k = .55) { return this.roads.some(r => r.pts.some((p, i) => { const q = r.pts[i + 1]; if (!q) return false; const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t) < r.w * k; })); },
   // What is underfoot, for footsteps: sand, road, concrete, wood or metal.
   surface(x, z, y = 0) {

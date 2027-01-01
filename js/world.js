@@ -147,7 +147,7 @@ export class World {
   truck(x, z, ry = 0, tag = 'vehicle', wreck = false) {
     const g = buildTruck(); g.position.set(x, 0, z); g.rotation.y = ry; this.root.add(g);
     const side = Math.abs(Math.sin(ry)) > .7, w = side ? 6.2 : 2.4, d = side ? 2.4 : 6.2;
-    const p = { mesh: g, x, y: 0, z, hp: 320, kind: 'truck', tag, blast: 7, dmg: 120, ty: 1.2, big: true, r: 1.3 }; p.box = this.solid(x, 0, z, w, 2.5, d); p.box.own = p;
+    const p = { mesh: g, x, y: 0, z, hp: 320, kind: 'truck', tag, blast: 7, dmg: 120, ty: 1.2, big: true, r: 1.3 }; p.box = this.solid(x, 0, z, w, 2.5, d);
     if (wreck) { g.traverse(m => { if (m.isMesh) m.material = A.mat.char; }); this.fires.push({ x, y: 1.1, z, s: 1 }); p.hp = 0; } else this.props.push(p);
     return p;
   }
@@ -288,18 +288,17 @@ export class World {
     for (let i = 0; i < pos.count; i++) { const x = w(pos.getX(i)), z = w(pos.getZ(i)); pos.setXYZ(i, x, h(x, z), z); } geo.computeVertexNormals();
     const gm = new THREE.MeshStandardMaterial({ map: A.tex.sand, normalMap: A.tex.sand_n, normalScale: new THREE.Vector2(1.3, 1.3), roughness: .97, envMapIntensity: .85 });
     gm.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { tMud: { value: A.tex.mud }, tRock: { value: A.tex.rock }, uOct: DETAIL, tMask: { value: mask }, uWet: ENV.wet, uRain: ENV.rain, uTime: ENV.time, uBurn: ENV.burn, uGlow: ENV.glow, uS: { value: 1 / Math.max(hx, hz) / 2 } });
+      Object.assign(s.uniforms, { tMud: { value: A.tex.mud }, tRock: { value: A.tex.rock }, uOct: DETAIL, tMask: { value: mask }, uWet: ENV.wet, uRain: ENV.rain, uTime: ENV.time, uS: { value: 1 / Math.max(hx, hz) / 2 } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;')
         .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=position.xz/3.4; vNormalMapUv=position.xz/3.4;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW; uniform sampler2D tMud,tRock,tMask; uniform float uS,uWet,uRain,uTime,uGlow; uniform vec4 uBurn;
+varying vec3 vW; uniform sampler2D tMud,tRock,tMask; uniform float uS,uWet,uRain,uTime;
 ${NOISE}
 vec2 drops(vec2 p){vec2 s=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(k==0?2.3:3.7)+float(k)*17.,i=floor(q),f=fract(q)-.5;float r=h2(i),c=uTime*(.9+.5*r)+r*9.,a=fract(c);vec2 o=(vec2(h2(i+floor(c)),h2(i+floor(c)+7.))-.5)*.4,d=f-o;float l=length(d),w=(l-a*.42)*26.;s+=d/max(l,.02)*sin(w)*exp(-w*w*.12)*(1.-a);}return s;}`)
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,vec3(dot(reflectedLight.indirectSpecular,vec3(.3,.45,.25))),min(.88,uRain*1.3));')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor*(1.-.42*uWet),.045,pud);')
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 if(pud>.01){vec2 w=vec2(vn(q*3.+uTime*.9),vn(q*3.+9.-uTime*.8))-.5;vec2 rp=w*(.03+.05*uRain)+(vFogDepth<22.?drops(q)*.22*uRain:vec2(0.));normal=normalize(mix(normal,normalize((viewMatrix*vec4(rp.x,1.,rp.y,0.)).xyz),pud));}`)
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(4.2,1.05,.16)*ember*ember;')
         .replace('#include <map_fragment>', `
 vec2 q=vW.xz; float n1=fbm(q*.07), n2=vn(q*.035+7.), n3=fbm(q*.6+3.);
 vec3 a=texture2D(map,vMapUv).rgb, a2=texture2D(map,q.yx/11.7).rgb, m=texture2D(tMud,q/6.3).rgb, rk=texture2D(tRock,q/5.).rgb, rf=texture2D(tRock,q/1.7).rgb;
@@ -312,7 +311,6 @@ g*=1.-.3*smoothstep(.56,.74,fbm(q*.19+40.)); g*=1.-k.g*.45; g*=.8+.4*n2;
 g=mix(g,rk*1.2*vec3(1.1,.97,.84),smoothstep(2.5,7.,vW.y+n1*5.-2.)*.55);
 float flat0=1.-smoothstep(.1,.5,abs(vW.y)), lv=fbm(q*.16+60.)+.1*rut+.05*(n3-.5), pud=uWet<.02?0.:flat0*smoothstep(.755-.15*uWet,.79-.15*uWet,lv);
 g*=1.-.4*uWet; g=mix(g,g*.42,pud);
-float bd=length(q-uBurn.xy)+(n1-.5)*26.,bn=uBurn.w*(1.-smoothstep(uBurn.z*.75,uBurn.z*1.05,bd)),ember=0.; if(bn>.001){g=mix(g,vec3(dot(g,vec3(.33)))*vec3(.44,.38,.34)*(.55+.9*n3),bn*.86); float ck=1.-smoothstep(0.,.055,abs(fbm(q*.34+17.)-.5)); ember=bn*ck*smoothstep(.35,.75,vn(q*.21+3.))*uGlow*(1.-.7*smoothstep(0.,uBurn.z,bd));}
 diffuseColor.rgb*=g;`);
     };
     const ground = new THREE.Mesh(geo, gm); ground.receiveShadow = true; ground.renderOrder = 8; root.add(ground); this.groundMat = gm;
