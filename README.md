@@ -52,12 +52,13 @@ The round map in the top right corner turns with you and has a compass ring. The
 
 ## Weapon rooms, weather and the helicopter
 
-- Every mission has a weapon room (green on the compass). Walk in to take the assault rifle and grenades. These run out; the racks refill after 40 seconds. The original five weapons never run out.
-- You carry the rocket launcher (7) in every mission, and its rockets never run out.
+- Every mission has a weapon room (green on the compass). Walk in to take the assault rifle, grenades and a medical kit that restores your health. From mission 4 there is also a launcher with four rockets. These run out; the racks refill after 40 seconds. The knife, pistol, Uzi, machine gun and sniper rifle only need reloading.
 - Each mission starts clear, rainy or stormy at random and can change while you play. Mission 7 is always a sandstorm. Rain makes it harder for enemies to see and hear you. Add `?weather=clear`, `rain` or `storm` to the address to choose the starting weather.
 - Missions 3, 4, 5, 6, 8, 9 and 10 have a helicopter (blue on the compass). Its rockets reload by themselves, and any helipad repairs it, on the ground or on a roof.
 
-Infinite health is on by default. Switch it off in the main menu or the pause menu; it also covers the tank and the helicopter. Switch it off to feel how each mission gets harder.
+## Health and difficulty
+
+Health is real: you can die, and you then restart the current objective with the enemies you already beat still down. Health packs and weapon rooms restore it. Only a few men fire at the same moment (two in mission 1, four in mission 10), and each needs about two seconds to steady his aim, so short looks from cover are safer than standing in the open. Infinite health and the aimbot are off; both can be switched on in the main menu or the pause menu for practice. The numbers are in `js/threat.js`.
 
 ## Where to change things
 

@@ -6,19 +6,19 @@ const MEN = [
   { n: 0, wave: 0, roof: 0, nade: 0, kinds: ['guard'] },
   { n: 2, wave: 1, roof: 0, nade: 0, kinds: ['guard', 'rifle'] },
   { n: 4, wave: 2, roof: 0, nade: 0, kinds: ['rifle', 'smg'] },
-  { n: 4, wave: 3, roof: 1, nade: .25, kinds: ['rifle', 'smg'] },
-  { n: 5, wave: 3, roof: 0, nade: .3, kinds: ['rifle', 'smg', 'rpg'] },
-  { n: 6, wave: 4, roof: 0, nade: .4, kinds: ['elite', 'smg', 'rifle'] },
-  { n: 7, wave: 5, roof: 2, nade: .5, kinds: ['elite', 'smg'] },
-  { n: 5, wave: 4, roof: 1, nade: .55, kinds: ['smg', 'rifle', 'elite'] },
-  { n: 7, wave: 4, roof: 2, nade: .6, kinds: ['smg', 'elite', 'rifle'] },
-  { n: 9, wave: 6, roof: 3, nade: .75, kinds: ['elite', 'heavy', 'rpg'] },
+  { n: 4, wave: 3, roof: 1, nade: .2, kinds: ['rifle', 'smg'] },
+  { n: 5, wave: 3, roof: 0, nade: .22, kinds: ['rifle', 'smg', 'rpg'] },
+  { n: 6, wave: 3, roof: 0, nade: .26, kinds: ['elite', 'smg', 'rifle'] },
+  { n: 6, wave: 3, roof: 2, nade: .3, kinds: ['elite', 'smg'] },
+  { n: 5, wave: 3, roof: 1, nade: .32, kinds: ['smg', 'rifle', 'elite'] },
+  { n: 6, wave: 4, roof: 2, nade: .36, kinds: ['smg', 'elite', 'rifle'] },
+  { n: 7, wave: 4, roof: 2, nade: .4, kinds: ['smg', 'elite', 'rifle', 'heavy', 'rpg'] },
 ];
 export const GRADES = ['Recruit', 'Easy', 'Medium', 'Tricky', 'Hard', 'Very hard', 'Severe', 'Brutal', 'Extreme', 'Legendary'];
-// hp: enemy health, acc: aim, dmg: harm per hit, react and rest: seconds before and between bursts, notice: how fast they spot you, fast: movement, flank: how widely they circle, call: how far a shout carries.
+// hp: enemy health, acc: aim, dmg: harm per hit, react and rest: seconds before and between bursts, notice: how fast they spot you, fast: movement, flank: how widely they circle, call: how far a shout carries. guns: how many men may fire at you at the same moment; the others move and wait for an opening.
 export const diffFor = i => {
   const l = i + 1, T = LEVELS[i].time;
-  return { hp: 1 + i * .1, acc: .19 + i * .042, dmg: 5.5 + i * 1.05, react: Math.max(.3, 1.25 - i * .105), rest: Math.max(.6, 1.35 - i * .08), notice: 1 + i * .22, view: T === 'night' ? 17 : T === 'storm' ? 29 : 40 + l * 1.8, fast: 1 + i * .025, flank: 1.5 + i * .17, call: 16 + i * 1.6, nade: MEN[i].nade, packs: Math.max(3, 6 - Math.round(i / 2.6)) };
+  return { hp: 1 + i * .045, acc: .2 + i * .019, dmg: 5.5 + i * .35, react: 1.25 - i * .08, rest: 1.35 - i * .05, guns: 2 + Math.floor((i + 1) / 4), notice: 1 + i * .12, view: T === 'night' ? 17 : T === 'storm' ? 26 : 34 + l * 1.3, fast: 1 + i * .025, flank: 1.5 + i * .17, call: 16 + i * 1.2, nade: MEN[i].nade, packs: i < 5 ? 6 : 5 };
 };
 const seeded = s => () => ((s = Math.imul(s ^ s >>> 15, s | 1), s ^= s + Math.imul(s ^ s >>> 7, s | 61), (s ^ s >>> 14) >>> 0) / 4294967296);
 
